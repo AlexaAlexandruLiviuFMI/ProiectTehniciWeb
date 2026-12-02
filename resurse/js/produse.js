@@ -21,6 +21,26 @@ window.addEventListener("DOMContentLoaded", function () {
     const gridProduse = document.getElementById("grid-produse");
     const ordineInitiala = Array.from(gridProduse.querySelectorAll("article.produs"));
 
+    function faraDiacritice(str) {
+        return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function getSterseSesiune() {
+        try {
+            return JSON.parse(sessionStorage.getItem("produseSterseSesiune") || "[]");
+        } catch {
+            return [];
+        }
+    }
+
+    function adaugaStersSesiune(id) {
+        const lista = getSterseSesiune();
+        if (!lista.includes(id)) {
+            lista.push(id);
+            sessionStorage.setItem("produseSterseSesiune", JSON.stringify(lista));
+        }
+    }
+
     if (inpGramaj && infoGramaj) {
         inpGramaj.addEventListener("input", function () {
             infoGramaj.textContent = `(${inpGramaj.value})`;
@@ -60,9 +80,9 @@ window.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const valNume = inpNume.value.trim().toLowerCase();
+        const valNume = faraDiacritice(inpNume.value.trim());
         const valGramaj = parseInt(inpGramaj.value, 10);
-        const valAroma = inpAroma.value.trim().toLowerCase();
+        const valAroma = faraDiacritice(inpAroma.value.trim());
         const radioSelectat = document.querySelector('input[name="gr_subcateg"]:checked');
         const valSubcateg = radioSelectat ? radioSelectat.value : "toate";
         const doarFaraGluten = inpGluten.checked;
@@ -73,20 +93,32 @@ window.addEventListener("DOMContentLoaded", function () {
             return { minP, maxP };
         });
 
-        const cuvinteDesc = inpDescriere.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const cuvinteDesc = faraDiacritice(inpDescriere.value.trim()).split(/\s+/).filter(Boolean);
         const cuvPlus = cuvinteDesc.filter((c) => c.startsWith("+")).map((c) => c.slice(1));
         const cuvMinus = cuvinteDesc.filter((c) => c.startsWith("-")).map((c) => c.slice(1));
 
+        const sterseSesiune = getSterseSesiune();
         let vizibile = 0;
         const articole = Array.from(gridProduse.querySelectorAll("article.produs"));
 
         for (const art of articole) {
-            const nume = art.dataset.nume.toLowerCase();
-            const descriere = art.dataset.descriere.toLowerCase();
+            if (sterseSesiune.includes(art.dataset.id)) {
+                art.style.display = "none";
+                continue;
+            }
+
+            if (art.classList.contains("pastrat")) {
+                art.style.display = "";
+                vizibile++;
+                continue;
+            }
+
+            const nume = faraDiacritice(art.dataset.nume);
+            const descriere = faraDiacritice(art.dataset.descriere);
             const pret = parseFloat(art.dataset.pret);
             const gramaj = parseInt(art.dataset.gramaj, 10);
             const calorii = parseInt(art.dataset.calorii, 10);
-            const aroma = art.dataset.aroma.toLowerCase();
+            const aroma = faraDiacritice(art.dataset.aroma);
             const subcateg = art.dataset.subcategorie;
             const faraGluten = art.dataset.gluten === "true";
 
@@ -152,6 +184,54 @@ window.addEventListener("DOMContentLoaded", function () {
     btnSortCresc.addEventListener("click", () => sorteazaProduse(1));
     btnSortDesc.addEventListener("click", () => sorteazaProduse(-1));
 
+    // Bonus 4: filtrare automată la onchange pe toate cele 8 filtre
+    [inpNume, inpGramaj, inpAroma, inpGluten, inpDescriere, inpCalorii, inpPretMulti].forEach((el) => {
+        if (el) el.addEventListener("change", aplicaFiltrare);
+    });
+    document.querySelectorAll('input[name="gr_subcateg"]').forEach((r) => {
+        r.addEventListener("change", aplicaFiltrare);
+    });
+
+    // Bonus 6: butoane per produs (păstrează, ascunde temporar, șterge pe sesiune)
+    function actualizeazaContor() {
+        const viz = Array.from(gridProduse.querySelectorAll("article.produs"))
+            .filter((a) => a.style.display !== "none").length;
+        if (nrProduseEl) nrProduseEl.textContent = viz;
+        if (mesajFaraProduse) mesajFaraProduse.style.display = viz === 0 ? "block" : "none";
+    }
+
+    for (const art of ordineInitiala) {
+        const idProd = art.dataset.id;
+        if (getSterseSesiune().includes(idProd)) {
+            art.style.display = "none";
+        }
+
+        const btnPastreaza = art.querySelector(".btn-pastreaza");
+        const btnAscunde = art.querySelector(".btn-ascunde-temp");
+        const btnStergeSes = art.querySelector(".btn-sterge-sesiune");
+
+        if (btnPastreaza) {
+            btnPastreaza.addEventListener("click", function () {
+                art.classList.toggle("pastrat");
+                btnPastreaza.classList.toggle("activ");
+            });
+        }
+        if (btnAscunde) {
+            btnAscunde.addEventListener("click", function () {
+                art.style.display = "none";
+                actualizeazaContor();
+            });
+        }
+        if (btnStergeSes) {
+            btnStergeSes.addEventListener("click", function () {
+                adaugaStersSesiune(idProd);
+                art.style.display = "none";
+                actualizeazaContor();
+            });
+        }
+    }
+    actualizeazaContor();
+
     btnCalculeaza.addEventListener("click", function () {
         if (!valideazaInputuri()) {
             return;
@@ -200,11 +280,18 @@ window.addEventListener("DOMContentLoaded", function () {
         inpDescriere.classList.remove("is-invalid");
         inpNume.classList.remove("is-invalid");
 
+        const sterseSesiune = getSterseSesiune();
+        let vizibile = 0;
         for (const art of ordineInitiala) {
-            art.style.display = "";
+            if (sterseSesiune.includes(art.dataset.id)) {
+                art.style.display = "none";
+            } else {
+                art.style.display = "";
+                vizibile++;
+            }
             gridProduse.appendChild(art);
         }
-        if (nrProduseEl) nrProduseEl.textContent = ordineInitiala.length;
-        if (mesajFaraProduse) mesajFaraProduse.style.display = "none";
+        if (nrProduseEl) nrProduseEl.textContent = vizibile;
+        if (mesajFaraProduse) mesajFaraProduse.style.display = vizibile === 0 ? "block" : "none";
     });
 });

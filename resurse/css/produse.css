@@ -62,6 +62,17 @@
     margin: 0;
 }
 
+.produs.pastrat {
+    border-color: var(--culoare-highlight);
+    box-shadow: 0 0 0 3px rgba(44, 148, 82, 0.35);
+}
+
+.produs .btn-pastreaza.activ {
+    background-color: var(--culoare-highlight);
+    border-color: var(--culoare-highlight);
+    color: #ffffff;
+}
+
 #calcul-fix {
     position: fixed;
     bottom: 1.5rem;

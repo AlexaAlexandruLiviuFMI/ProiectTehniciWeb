@@ -151,6 +151,17 @@
                         <li>Fără gluten: <%- prod.fara_gluten ? "Da" : "Nu" %></li>
                         <li>Data adăugării: <time datetime="<%- d.toISOString().split('T')[0] %>"><%- dataRo %></time></li>
                     </ul>
+                    <div class="actiuni-produs d-flex gap-2 mt-auto pt-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm btn-pastreaza" title="Păstrează produsul vizibil indiferent de filtre">
+                            <i class="bi bi-pin-angle-fill" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm btn-ascunde-temp" title="Ascunde temporar produsul până la următoarea filtrare">
+                            <i class="bi bi-eye-slash-fill" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-sm btn-sterge-sesiune" title="Șterge produsul pe durata acestei sesiuni (tab curent)">
+                            <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </article>
                 <% } %>
             </div>
