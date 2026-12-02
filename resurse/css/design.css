@@ -11,6 +11,19 @@ body {
     margin-bottom: 0;
     padding-left: var(--spatiere-pagina);
     padding-right: var(--spatiere-pagina);
+    font-family: 'Nunito', sans-serif;
+}
+
+h1,
+h2,
+h3 {
+    font-family: 'Playfair Display', serif;
+}
+
+h1 .fa-solid,
+h3 .fa-solid {
+    margin-right: 0.4rem;
+    color: var(--culoare-highlight);
 }
 
 /* ===== Gap între celulele gridului ===== */
