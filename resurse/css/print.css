@@ -1,0 +1,159 @@
+/* Stil de printare — Dulce de Poveste (Etapa 3, Punctul 2)
+   Ascunde elementele de print pe ecran și aplică regulile @media print și @page. */
+
+#banner-print,
+#watermark {
+    display: none;
+}
+
+@page :left {
+    margin-left: 3cm;
+    margin-right: 1cm;
+}
+
+@page :right {
+    margin-left: 1cm;
+    margin-right: 3cm;
+}
+
+@media print {
+    html {
+        font-size: 12pt;
+    }
+
+    body {
+        background: none !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Bannerul din footer afișat în josul primei pagini */
+    #banner-print {
+        display: block;
+        position: absolute;
+        bottom: 0;
+        left: 15%;
+        width: 70%;
+        margin: 0;
+        padding: 0.35rem 0.5rem;
+        text-align: center;
+        border: 4px inset #000000;
+        background-color: #ffffff;
+        color: #000000;
+        font-weight: 700;
+        box-sizing: border-box;
+    }
+
+    /* Watermark pe fiecare pagină, în colțul din dreapta-jos */
+    #watermark {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: fixed;
+        bottom: 0.4cm;
+        right: 0.4cm;
+        width: 4cm;
+        height: 1cm;
+        border: 3px solid #000000;
+        border-radius: 0.25cm;
+        font-weight: 700;
+        font-size: 9pt;
+        line-height: 1.1;
+        opacity: 0.4;
+        background-color: #ffffff;
+        color: #000000;
+        z-index: 9999;
+    }
+
+    /* Ascundere media, descrieri media și link-top */
+    img,
+    picture,
+    figure,
+    figcaption,
+    video,
+    audio,
+    iframe,
+    object,
+    embed,
+    map,
+    #link-top,
+    .container-iframe,
+    #hamburger,
+    #ch-menu {
+        display: none !important;
+    }
+
+    /* Gridul devine block */
+    main {
+        display: block !important;
+        margin: 0 !important;
+    }
+
+    header,
+    footer,
+    main > section,
+    main > aside,
+    main > #zona-8 {
+        border: none !important;
+        box-shadow: none !important;
+        background: none !important;
+        padding: 0.5rem 0 !important;
+    }
+
+    /* Linkurile ca text normal */
+    a,
+    a:visited,
+    a:hover,
+    a:focus {
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+
+    /* H1 centrat și meniul ca listă verticală fără subopțiuni, urmat de page-break */
+    header h1 {
+        text-align: center;
+    }
+
+    nav {
+        background: none !important;
+        page-break-after: always;
+        break-after: page;
+    }
+
+    nav ul.meniu {
+        display: block !important;
+        list-style-type: disc !important;
+        padding-left: 1.5rem !important;
+        background: none !important;
+    }
+
+    nav ul.meniu > li {
+        display: list-item !important;
+        border: none !important;
+    }
+
+    nav ul.meniu > li > a {
+        display: inline !important;
+        height: auto !important;
+        padding: 0.2rem 0 !important;
+        background: none !important;
+        color: #000000 !important;
+    }
+
+    nav ul.meniu > li > a .text-optiune {
+        display: inline !important;
+    }
+
+    nav ul.meniu > li > a::after,
+    nav ul.meniu > li > ul {
+        display: none !important;
+    }
+
+    /* Page break înaintea footerului */
+    footer {
+        page-break-before: always;
+        break-before: page;
+    }
+}
