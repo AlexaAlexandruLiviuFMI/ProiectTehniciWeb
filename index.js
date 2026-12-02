@@ -1,6 +1,7 @@
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
+const sharp = require("sharp");
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -12,7 +13,8 @@ console.log("Cale fișier (__filename):", __filename);
 console.log("Folder curent de lucru (process.cwd()):", process.cwd());
 
 const obGlobal = {
-    obErori: null
+    obErori: null,
+    obImagini: null
 };
 
 const vect_foldere = ["temp", "logs", "backup", "fisiere_uploadate"];
@@ -174,6 +176,65 @@ function initErori() {
 
 initErori();
 
+function initImagini() {
+    const caleJson = path.join(__dirname, "resurse", "json", "galerie.json");
+    const continut = fs.readFileSync(caleJson, "utf-8");
+    obGlobal.obImagini = JSON.parse(continut);
+}
+
+initImagini();
+
+async function obtineImaginiGalerie() {
+    // Schimbă dataCurenta pentru a testa afișarea pe alte intervale orare
+    const dataCurenta = new Date();
+    const ora = dataCurenta.getHours();
+
+    let interval = "noapte";
+    if (ora >= 5 && ora < 12) {
+        interval = "dimineata";
+    } else if (ora >= 12 && ora < 20) {
+        interval = "zi";
+    }
+
+    const filtrate = obGlobal.obImagini.imagini.filter((imag) => imag.timp === interval);
+    const nrTrunchiat = Math.floor(filtrate.length / 3) * 3;
+    const selectate = filtrate.slice(0, nrTrunchiat);
+
+    const caleAbs = path.join(__dirname, obGlobal.obImagini.cale_galerie);
+    const caleAbsMediu = path.join(caleAbs, "mediu");
+    const caleAbsMic = path.join(caleAbs, "mic");
+
+    for (const dir of [caleAbsMediu, caleAbsMic]) {
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+    }
+
+    const rezultat = [];
+    for (const imag of selectate) {
+        const numeFis = path.parse(imag.cale_relativa).name;
+        const caleFisAbs = path.join(caleAbs, imag.cale_relativa);
+        const caleMediuAbs = path.join(caleAbsMediu, numeFis + ".webp");
+        const caleMicAbs = path.join(caleAbsMic, numeFis + ".webp");
+
+        if (!fs.existsSync(caleMediuAbs)) {
+            await sharp(caleFisAbs).resize(300, 300, { fit: "cover" }).webp().toFile(caleMediuAbs);
+        }
+        if (!fs.existsSync(caleMicAbs)) {
+            await sharp(caleFisAbs).resize(200, 200, { fit: "cover" }).webp().toFile(caleMicAbs);
+        }
+
+        rezultat.push({
+            ...imag,
+            fisier: path.posix.join("/", obGlobal.obImagini.cale_galerie, imag.cale_relativa),
+            fisier_mediu: path.posix.join("/", obGlobal.obImagini.cale_galerie, "mediu", numeFis + ".webp"),
+            fisier_mic: path.posix.join("/", obGlobal.obImagini.cale_galerie, "mic", numeFis + ".webp")
+        });
+    }
+
+    return rezultat;
+}
+
 function afisareEroare(res, identificator, titlu, text, imagine) {
     let eroare = obGlobal.obErori.info_erori.find(function (elem) {
         return elem.identificator == identificator;
@@ -213,8 +274,14 @@ app.get("/favicon.ico", function (req, res) {
     res.sendFile(path.join(__dirname, "resurse", "ico", "favicon.ico"));
 });
 
-app.get(["/", "/index", "/home"], function (req, res) {
-    res.render("pagini/index", { ip: req.ip });
+app.get(["/", "/index", "/home"], async function (req, res) {
+    const galerie = await obtineImaginiGalerie();
+    res.render("pagini/index", { ip: req.ip, galerie });
+});
+
+app.get("/galerie", async function (req, res) {
+    const galerie = await obtineImaginiGalerie();
+    res.render("pagini/galerie", { galerie });
 });
 
 // Bonus 405: metodă HTTP nepermisă (non-GET/HEAD) pe rutele de pagină
