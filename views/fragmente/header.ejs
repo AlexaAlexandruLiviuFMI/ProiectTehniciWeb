@@ -19,7 +19,15 @@
                         <li><a href="/#video">Video</a></li>
                     </ul>
                 </li>
-                <li><a href="/produse"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><span class="text-optiune">Meniu / Produse</span></a></li>
+                <li>
+                    <a href="/produse"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><span class="text-optiune">Produse</span></a>
+                    <ul>
+                        <li><a href="/produse">Toate</a></li>
+                        <% for (const opt of (locals.optiuniMeniu || [])) { %>
+                            <li><a href="/produse?tip=<%- opt %>"><%- opt.replace(/_/g, " ") %></a></li>
+                        <% } %>
+                    </ul>
+                </li>
                 <li><a href="/comenzi"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i><span class="text-optiune">Comenzi &amp; Evenimente</span></a></li>
                 <li>
                     <a href="/despre"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="text-optiune">Informații</span></a>

@@ -3,101 +3,77 @@
     transform-origin: 200px 150px;
     transform: translate(-0px, -0px) rotate(0deg);
   }
-  4.5833333333% {
+  6.1111111111% {
     transform-origin: 200px 150px;
     transform: translate(-0px, -0px) rotate(360deg);
   }
-  8.3333333333% {
+  11.1111111111% {
     transform-origin: 200px 450px;
     transform: translate(-0px, -300px) rotate(0deg);
   }
-  12.9166666667% {
+  17.2222222222% {
     transform-origin: 200px 450px;
     transform: translate(-0px, -300px) rotate(360deg);
   }
-  16.6666666667% {
+  22.2222222222% {
     transform-origin: 1000px 450px;
     transform: translate(-800px, -300px) rotate(0deg);
   }
-  21.25% {
+  28.3333333333% {
     transform-origin: 1000px 450px;
     transform: translate(-800px, -300px) rotate(360deg);
   }
-  25% {
+  33.3333333333% {
     transform-origin: 600px 450px;
     transform: translate(-400px, -300px) rotate(0deg);
   }
-  29.5833333333% {
+  39.4444444444% {
     transform-origin: 600px 450px;
     transform: translate(-400px, -300px) rotate(360deg);
   }
-  33.3333333333% {
+  44.4444444444% {
     transform-origin: 600px 150px;
     transform: translate(-400px, -0px) rotate(0deg);
   }
-  37.9166666667% {
+  50.5555555556% {
     transform-origin: 600px 150px;
     transform: translate(-400px, -0px) rotate(360deg);
   }
-  41.6666666667% {
+  55.5555555556% {
     transform-origin: 1000px 150px;
     transform: translate(-800px, -0px) rotate(0deg);
   }
-  46.25% {
+  61.6666666667% {
     transform-origin: 1000px 150px;
     transform: translate(-800px, -0px) rotate(360deg);
   }
-  50% {
+  66.6666666667% {
     transform-origin: 1000px 750px;
     transform: translate(-800px, -600px) rotate(0deg);
   }
-  54.5833333333% {
+  72.7777777778% {
     transform-origin: 1000px 750px;
     transform: translate(-800px, -600px) rotate(360deg);
   }
-  58.3333333333% {
+  77.7777777778% {
     transform-origin: 200px 750px;
     transform: translate(-0px, -600px) rotate(0deg);
   }
-  62.9166666667% {
+  83.8888888889% {
     transform-origin: 200px 750px;
     transform: translate(-0px, -600px) rotate(360deg);
   }
-  66.6666666667% {
+  88.8888888889% {
     transform-origin: 600px 750px;
     transform: translate(-400px, -600px) rotate(0deg);
   }
-  71.25% {
+  95% {
     transform-origin: 600px 750px;
     transform: translate(-400px, -600px) rotate(360deg);
   }
-  75% {
-    transform-origin: 200px 1050px;
-    transform: translate(-0px, -900px) rotate(0deg);
-  }
-  79.5833333333% {
-    transform-origin: 200px 1050px;
-    transform: translate(-0px, -900px) rotate(360deg);
-  }
-  83.3333333333% {
-    transform-origin: 600px 1050px;
-    transform: translate(-400px, -900px) rotate(0deg);
-  }
-  87.9166666667% {
-    transform-origin: 600px 1050px;
-    transform: translate(-400px, -900px) rotate(360deg);
-  }
-  91.6666666667% {
-    transform-origin: 1000px 1050px;
-    transform: translate(-800px, -900px) rotate(0deg);
-  }
-  96.25% {
-    transform-origin: 1000px 1050px;
-    transform: translate(-800px, -900px) rotate(360deg);
-  }
   100% {
-    transform-origin: 1000px 1050px;
-    transform: translate(-800px, -900px) rotate(0deg);
+    transform-origin: 600px 750px;
+    transform: translate(-400px, -600px) rotate(0deg);
   }
 }
 #sectiune-galerie-animata {
@@ -117,10 +93,10 @@
 .galerie-animata-container .grid-animat {
   display: grid;
   grid-template-columns: repeat(3, 400px);
-  grid-template-rows: repeat(4, 300px);
+  grid-template-rows: repeat(3, 300px);
   width: 1200px;
-  height: 1200px;
-  animation: animatie-galerie 30s ease-in-out infinite alternate;
+  height: 900px;
+  animation: animatie-galerie 22.5s ease-in-out infinite alternate;
 }
 .galerie-animata-container .grid-animat:hover {
   animation-play-state: paused;

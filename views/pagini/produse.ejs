@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title>Produse — Dulce de Poveste</title>
+    <meta name="keywords" content="prăjituri, patiserie, torturi, candy bar, meniu cofetărie">
+    <meta name="description" content="Toate produsele cofetăriei Dulce de Poveste: prăjituri, patiserie, torturi și candy bar.">
+    <%- include("../fragmente/head") %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/resurse/css/produse.css">
+    <script src="/resurse/js/produse.js" defer></script>
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <%
+            const toate = locals.toateProdusele || locals.produse || [];
+            const gramaje = toate.map(p => Number(p.gramaj));
+            const minGramaj = gramaje.length ? Math.min(...gramaje) : 0;
+            const maxGramaj = gramaje.length ? Math.max(...gramaje) : 1200;
+            const aromeUnice = [...new Set(toate.map(p => p.aroma))];
+            const subcategUnice = [...new Set(toate.map(p => p.subcategorie))];
+            const zileRo = ["Duminică", "Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă"];
+            const luniRo = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
+        %>
+        <section id="sectiune-filtre">
+            <h2>Produsele noastre (<%- locals.tipSelectat ? locals.tipSelectat.replace(/_/g, " ") : "toate" %>)</h2>
+            <div class="row g-3">
+                <div class="col-md-4 col-sm-6">
+                    <label for="inp-nume" class="form-label">Nume produs:</label>
+                    <input type="text" id="inp-nume" class="form-control" placeholder="Caută după nume...">
+                </div>
+
+                <div class="col-md-4 col-sm-6">
+                    <label for="inp-gramaj" class="form-label">
+                        Gramaj maxim (g): <span><%- minGramaj %></span> – <span><%- maxGramaj %></span>
+                        <span id="info-gramaj">(<%- maxGramaj %>)</span>
+                    </label>
+                    <input type="range" id="inp-gramaj" class="form-range" min="<%- minGramaj %>" max="<%- maxGramaj %>" value="<%- maxGramaj %>">
+                </div>
+
+                <div class="col-md-4 col-sm-6">
+                    <label for="inp-aroma" class="form-label">Aromă:</label>
+                    <input list="lista-arome" id="inp-aroma" class="form-control" placeholder="Alege sau scrie aroma...">
+                    <datalist id="lista-arome">
+                        <% for (const ar of aromeUnice) { %>
+                            <option value="<%- ar %>">
+                        <% } %>
+                    </datalist>
+                </div>
+
+                <div class="col-md-6">
+                    <span class="form-label d-block">Subcategorie:</span>
+                    <div class="btn-group flex-wrap" role="group" aria-label="Filtrare subcategorie">
+                        <input type="radio" class="btn-check" name="gr_subcateg" id="subcateg-toate" value="toate" checked>
+                        <label class="btn btn-outline-primary btn-sm" for="subcateg-toate">Toate</label>
+                        <% for (const sc of subcategUnice) { %>
+                            <input type="radio" class="btn-check" name="gr_subcateg" id="subcateg-<%- sc %>" value="<%- sc %>">
+                            <label class="btn btn-outline-primary btn-sm" for="subcateg-<%- sc %>"><%- sc.replace(/_/g, " ") %></label>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6 d-flex align-items-end">
+                    <div class="form-check">
+                        <input type="checkbox" id="inp-gluten" class="form-check-input">
+                        <label for="inp-gluten" class="form-check-label">Doar fără gluten</label>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <label for="inp-calorii" class="form-label">Calorii:</label>
+                    <select id="inp-calorii" class="form-select">
+                        <option value="oricare" selected>Oricare</option>
+                        <option value="mic">Sub 300 kcal</option>
+                        <option value="mediu">300 – 500 kcal</option>
+                        <option value="mare">Peste 500 kcal</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <textarea id="inp-descriere" class="form-control" placeholder="+cuvânt -cuvânt" style="height: 90px"></textarea>
+                        <label for="inp-descriere">Cuvinte cheie în descriere (ex: +ciocolata -nuci)</label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="inp-pret-multi" class="form-label">Intervale de preț (lei):</label>
+                    <select id="inp-pret-multi" class="form-select" multiple size="4">
+                        <option value="10-20">10 – 20 lei</option>
+                        <option value="20-50">20 – 50 lei</option>
+                        <option value="50-150">50 – 150 lei</option>
+                        <option value="150-200">150 – 200 lei</option>
+                    </select>
+                </div>
+            </div>
+
+            <p id="mesaj-eroare-filtre" class="text-danger fw-bold mt-2"></p>
+
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <button id="filtrare" type="button" class="btn btn-primary btn-sm">
+                    <i class="bi bi-funnel-fill" aria-hidden="true"></i> <span class="d-none d-sm-inline">Filtrează</span>
+                </button>
+                <button id="sortCresc" type="button" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-sort-numeric-down" aria-hidden="true"></i> <span class="d-none d-sm-inline">Sortează crescător</span>
+                </button>
+                <button id="sortDesc" type="button" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-sort-numeric-up-alt" aria-hidden="true"></i> <span class="d-none d-sm-inline">Sortează descrescător</span>
+                </button>
+                <button id="calculare" type="button" class="btn btn-success btn-sm">
+                    <i class="bi bi-calculator" aria-hidden="true"></i> <span class="d-none d-sm-inline">Calculează</span>
+                </button>
+                <button id="resetare" type="button" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> <span class="d-none d-sm-inline">Resetează</span>
+                </button>
+            </div>
+        </section>
+
+        <section id="sectiune-produse">
+            <p class="fw-bold">Total produse afișate: <span id="nr-produse-afisate"><%- (locals.produse || []).length %></span></p>
+            <p id="mesaj-fara-produse" style="display: none;">Nu există produse conform filtrării curente.</p>
+            <div id="grid-produse">
+                <% for (const prod of (locals.produse || [])) {
+                    const d = new Date(prod.data_adaugare);
+                    const dataRo = `${zileRo[d.getDay()]}, ${d.getDate()}-${luniRo[d.getMonth()]}-${d.getFullYear()}`;
+                %>
+                <article id="articol_<%- prod.id %>"
+                         class="produs <%- prod.categorie %>"
+                         data-id="<%- prod.id %>"
+                         data-nume="<%- prod.nume %>"
+                         data-descriere="<%- prod.descriere %>"
+                         data-pret="<%- prod.pret %>"
+                         data-gramaj="<%- prod.gramaj %>"
+                         data-calorii="<%- prod.calorii %>"
+                         data-aroma="<%- prod.aroma %>"
+                         data-subcategorie="<%- prod.subcategorie %>"
+                         data-gluten="<%- prod.fara_gluten %>">
+                    <h3><a href="/produs/<%- prod.id %>"><%- prod.nume %></a></h3>
+                    <p class="categorie-produs">Categorie: <%- prod.categorie.replace(/_/g, " ") %></p>
+                    <div class="descriere-imagine">
+                        <p><%- prod.descriere %></p>
+                        <a href="/produs/<%- prod.id %>">
+                            <img src="<%- prod.imagine %>" alt="<%- prod.nume %>">
+                        </a>
+                    </div>
+                    <ul class="caracteristici-produs">
+                        <li>Preț: <%- prod.pret %> lei</li>
+                        <li>Gramaj: <%- prod.gramaj %> g</li>
+                        <li>Aromă: <%- prod.aroma %></li>
+                        <li>Ingrediente: <%- prod.ingrediente %></li>
+                        <li>Fără gluten: <%- prod.fara_gluten ? "Da" : "Nu" %></li>
+                        <li>Data adăugării: <time datetime="<%- d.toISOString().split('T')[0] %>"><%- dataRo %></time></li>
+                    </ul>
+                </article>
+                <% } %>
+            </div>
+        </section>
+    </main>
+    <%- include("../fragmente/footer") %>
+</body>
+</html>
