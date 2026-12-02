@@ -1,0 +1,127 @@
+/* Resetare CSS și redefinire de bază — Dulce de Poveste (Etapa 2, Bonus 1)
+   Bazat pe Meyer Reset, cu redefinirea spațierilor, dimensiunilor, culorilor,
+   stilurilor bold/italic, listelor și tabelelor folosind unități relative și variabile. */
+
+/* ===== 1. Resetare proprietăți implicite ===== */
+html, body, div, span, h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, address, cite, code, dfn, em, img, ins, q, s, small, strong,
+sub, sup, b, i, dl, dt, dd, ol, ul, li, fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td, article, aside,
+figure, figcaption, footer, header, hgroup, main, nav, section, summary, time {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 100%;
+    font: inherit;
+    vertical-align: baseline;
+    box-sizing: border-box;
+}
+
+article, aside, details, figcaption, figure, footer, header, hgroup, main, nav, section {
+    display: block;
+}
+
+ol, ul {
+    list-style: none;
+}
+
+blockquote, q {
+    quotes: none;
+}
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+/* ===== 2. Redefinire cu unități relative și variabile dependente logic ===== */
+body {
+    --spatiu-baza: 0.75rem;
+    --spatiu-mic: calc(var(--spatiu-baza) * 0.5);
+    --spatiu-mediu: var(--spatiu-baza);
+    --spatiu-mare: calc(var(--spatiu-baza) * 2);
+    --line-height-baza: 1.5;
+
+    line-height: var(--line-height-baza);
+}
+
+h1, h2, h3 {
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: var(--spatiu-mediu);
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+
+p, blockquote, dl, figure, details {
+    margin-bottom: var(--spatiu-mediu);
+}
+
+b, strong, th, dt {
+    font-weight: 700;
+}
+
+i, em, dfn, cite {
+    font-style: italic;
+}
+
+small {
+    font-size: 0.85em;
+}
+
+sup {
+    font-size: 0.75em;
+    vertical-align: super;
+}
+
+sub {
+    font-size: 0.75em;
+    vertical-align: sub;
+}
+
+ul {
+    list-style-type: disc;
+    padding-left: var(--spatiu-mare);
+    margin-bottom: var(--spatiu-mediu);
+}
+
+ul ul {
+    list-style-type: circle;
+    margin-bottom: var(--spatiu-mic);
+}
+
+ol {
+    list-style-type: decimal;
+    padding-left: var(--spatiu-mare);
+    margin-bottom: var(--spatiu-mediu);
+}
+
+dd {
+    margin-left: var(--spatiu-mare);
+    margin-bottom: var(--spatiu-mic);
+}
+
+blockquote {
+    padding-left: var(--spatiu-mediu);
+    border-left: 0.25rem solid currentColor;
+}
+
+q::before {
+    content: "„";
+}
+
+q::after {
+    content: "”";
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: var(--spatiu-mic);
+    text-align: left;
+}
