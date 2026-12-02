@@ -63,3 +63,23 @@ b {
 meter {
     accent-color: var(--culoare-highlight);
 }
+
+/* ===== Tema Dark ===== */
+body.dark {
+    --culoare-text: #FFE4DC;
+    --culoare-border: #4ECDC4;
+    --culoare-highlight: #5CE08E;
+    --bg-card: #2B1D1B;
+    --bg-pagina: #141B1F;
+    --culoare-pata-link: #3B2724;
+    --meniu-bg: #2B1D1B;
+    --meniu-text: #FFE4DC;
+}
+
+body.dark main > section,
+body.dark main > #zona-8,
+body.dark #meniu table,
+body.dark #err-coloane {
+    background-color: rgba(25, 34, 40, 0.88);
+    color: var(--culoare-text);
+}
