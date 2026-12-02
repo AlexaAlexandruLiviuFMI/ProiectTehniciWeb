@@ -1,0 +1,40 @@
+// Customizare Bootstrap — Dulce de Poveste (Etapa 5, Punctul 3)
+@use "../../node_modules/bootstrap/scss/bootstrap.scss" with (
+    // 1. Culori de background pentru teme (din schema cromatică)
+    $primary: #93432C,
+    $secondary: #2C9094,
+    $success: #2C9452,
+    $light: #FFD7CC,
+
+    // 2. Culori de font și fundal pagină
+    $body-color: #93432C,
+    $body-bg: #CCFDFF,
+    $link-color: #93432C,
+
+    // 3. Dimensiuni de ecran diferite pentru ecrane medii și mari
+    $grid-breakpoints: (
+        xs: 0,
+        sm: 576px,
+        md: 700px,
+        lg: 1200px,
+        xl: 1400px,
+        xxl: 1600px
+    ),
+
+    // 4. Dimensiunea razelor de border
+    $border-radius: 0.75rem,
+    $border-radius-sm: 0.5rem,
+    $border-radius-lg: 1rem,
+
+    // 5. Dimensiunea literelor headingurilor
+    $h1-font-size: 2rem,
+    $h2-font-size: 1.5rem,
+    $h3-font-size: 1.2rem,
+
+    // 6. Familia de font implicită
+    $font-family-sans-serif: ('Nunito', sans-serif),
+    $headings-font-family: ('Playfair Display', serif),
+
+    // 7. Variabile suplimentare
+    $border-color: #2C9094
+);
