@@ -18,7 +18,9 @@ dulce-de-poveste/
 ├── comenzi.html           # Comenzi & Evenimente (torturi personalizate, Candy Bar)
 ├── despre.html            # Despre noi (povestea brandului, galerie laborator)
 ├── contact.html           # Contact (formular, adresă, program, hartă)
-├── schema-cromatica.css   # Stiluri și variabile cromatice definite pe <body>
+├── resurse/
+│   └── css/
+│       └── schema-cromatica.css   # Stiluri și variabile cromatice definite pe <body>
 └── README.md
 ```
 

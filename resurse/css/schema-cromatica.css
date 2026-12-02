@@ -1,0 +1,65 @@
+/* Schema cromatică — Dulce de Poveste
+   Paleta generată cu Adobe Color Wheel, cu #93432C drept culoare principală.
+   Variabilele sunt definite pe <body> și folosite exclusiv prin var(--...). */
+
+body {
+    --culoare-text: #93432C;
+    --culoare-border: #2C9094;
+    --culoare-highlight: #2C9452;
+    --bg-card: #FFD7CC;
+    --bg-pagina: #CCFDFF;
+
+    background-color: var(--bg-pagina);
+    color: var(--culoare-text);
+}
+
+header,
+footer,
+section,
+figure,
+details,
+blockquote {
+    border-color: var(--culoare-border);
+}
+
+header,
+footer {
+    background-color: var(--bg-card);
+}
+
+h1,
+h2,
+h3 {
+    color: var(--culoare-text);
+}
+
+a {
+    color: var(--culoare-text);
+}
+
+a:hover,
+a:focus {
+    color: var(--culoare-highlight);
+}
+
+a:visited {
+    color: var(--culoare-border);
+}
+
+table,
+th,
+td {
+    border-color: var(--culoare-border);
+}
+
+th {
+    background-color: var(--bg-card);
+}
+
+b {
+    color: var(--culoare-highlight);
+}
+
+meter {
+    accent-color: var(--culoare-highlight);
+}

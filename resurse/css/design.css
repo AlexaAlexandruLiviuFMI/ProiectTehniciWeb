@@ -1,0 +1,106 @@
+/* Design rudimentar — Dulce de Poveste (Etapa 2, Punctul 3)
+   Spațiere laterală a paginii, gap în grid, izolare vizuală a zonelor,
+   padding egal pe zone și dimensionare procentuală pentru media. */
+
+body {
+    --spatiere-pagina: 5rem;
+    --padding-zona: 1.5rem;
+    --gap-grid: 1.5rem;
+
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: var(--spatiere-pagina);
+    padding-right: var(--spatiere-pagina);
+    font-family: 'Nunito', sans-serif;
+}
+
+h1,
+h2,
+h3 {
+    font-family: 'Playfair Display', serif;
+}
+
+h1 .fa-solid,
+h3 .fa-solid {
+    margin-right: 0.4rem;
+    color: var(--culoare-highlight);
+}
+
+/* ===== Gap între celulele gridului ===== */
+main {
+    gap: var(--gap-grid);
+    margin-top: var(--gap-grid);
+    margin-bottom: var(--gap-grid);
+}
+
+/* ===== Izolare vizuală și padding egal pe zone ===== */
+header,
+footer,
+main > section,
+main > aside,
+main > #zona-8 {
+    padding: var(--padding-zona);
+    border: 2px solid var(--culoare-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(44, 144, 148, 0.25);
+}
+
+/* Fundal diferit pe zone, din schema cromatică */
+header,
+footer,
+main > aside {
+    background-color: var(--bg-card);
+}
+
+main > section,
+main > #zona-8 {
+    background-color: rgba(255, 255, 255, 0.75);
+}
+
+/* ===== Elemente media cu lățime presetată: procentaje + min/max-width ===== */
+img,
+iframe,
+object,
+embed {
+    width: 100%;
+    min-width: 220px;
+    max-width: 650px;
+}
+
+img {
+    height: auto;
+}
+
+/* ===== Ecran mediu ===== */
+@media screen and (max-width: 1199px) {
+    body {
+        --spatiere-pagina: 2rem;
+        --padding-zona: 1.25rem;
+        --gap-grid: 1rem;
+    }
+
+    img,
+    iframe,
+    object,
+    embed {
+        min-width: 200px;
+        max-width: 550px;
+    }
+}
+
+/* ===== Ecran mic ===== */
+@media screen and (max-width: 699px) {
+    body {
+        --spatiere-pagina: 0.75rem;
+        --padding-zona: 1rem;
+        --gap-grid: 0.75rem;
+    }
+
+    img,
+    iframe,
+    object,
+    embed {
+        min-width: 150px;
+        max-width: 100%;
+    }
+}

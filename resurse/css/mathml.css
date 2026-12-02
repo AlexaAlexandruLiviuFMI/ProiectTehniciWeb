@@ -1,0 +1,67 @@
+/* Stilizare formulă MathML — Dulce de Poveste (Etapa 2, Bonus 2)
+   Părți diferite din formulă stilizate diferit (culoare, dimensiune, italic, bold)
+   folosind variabilele din schema cromatică. */
+
+math {
+    font-size: 1.1rem;
+    padding: 0.15rem 0.4rem;
+    background-color: rgba(255, 215, 204, 0.45);
+    border-radius: 0.35rem;
+}
+
+math[display="block"] {
+    display: block;
+    margin: 1rem auto;
+    padding: 0.9rem 1.75rem;
+    font-size: 1.35rem;
+    background-color: var(--bg-card);
+    border: 2px dashed var(--culoare-border);
+    border-radius: 0.5rem;
+    width: fit-content;
+    max-width: 100%;
+    text-align: center;
+}
+
+math mfrac {
+    padding: 0 0.35em;
+}
+
+/* Variabilele (G, p, D, n, P) */
+math mi {
+    color: var(--culoare-text);
+    font-style: italic;
+    font-weight: 700;
+}
+
+/* Textul descriptiv ("porție") */
+math mtext {
+    color: var(--culoare-border);
+    font-style: normal;
+    font-size: 0.78em;
+    font-weight: 600;
+}
+
+/* Operatorii (=, ⋅, +) */
+math mo {
+    color: var(--culoare-highlight);
+    font-weight: 700;
+    padding: 0 0.2em;
+}
+
+/* Numerele din exemplul de calcul */
+math mn {
+    color: var(--culoare-border);
+    font-weight: 700;
+    font-size: 1.05em;
+}
+
+/* Numărătorul și numitorul fracției */
+math mfrac > mrow {
+    font-size: 1.05em;
+}
+
+math mfrac > mi:last-child,
+math mfrac > mn:last-child {
+    color: var(--culoare-highlight);
+    font-size: 1.05em;
+}

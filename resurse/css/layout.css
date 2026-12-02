@@ -1,0 +1,126 @@
+/* Layout responsive — Dulce de Poveste
+   Gridul conține zonele din <main>; font-size-ul se dă doar în html (px),
+   restul dimensiunilor de text sunt relative (rem/em). */
+
+/* ===== Dimensiunea textului (ecran mare: 17px, mediu: 16px, mic: 15px) ===== */
+html {
+    font-size: 17px;
+    transition: font-size 0.4s ease-in-out;
+}
+
+body {
+    font-size: 1rem;
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+
+/* ===== Layout: header + grid în main + footer ===== */
+main {
+    display: grid;
+    /* 4 coloane egale, ca în harta gridului din cerință */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+        "z1 z1 z1 z1"
+        "z2 z2 z8 z8"
+        "z3 z6 z8 z8"
+        "z5 z6 z8 z8"
+        "z5 z4 z4 z7";
+}
+
+/* Elementele grid pot fi mai înguste decât conținutul lor, ca să nu apară scroll orizontal */
+main > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#despre-noi { grid-area: z1; }
+#meniu      { grid-area: z2; }
+#zona-3     { grid-area: z3; }
+#zona-4     { grid-area: z4; }
+#zona-5     { grid-area: z5; }
+#zona-6     { grid-area: z6; }
+#zona-7     { grid-area: z7; }
+#zona-8     { grid-area: z8; }
+
+/* Conținutul media nu trebuie să depășească zona în care se află */
+img,
+iframe,
+object,
+embed,
+table {
+    max-width: 100%;
+}
+
+/* ===== Zona 1: F-pattern (text) =====
+   Titlul pe toată lățimea (bara de sus a lui F), introducerea mai scurtă
+   (bara de mijloc), apoi textul rămas pe o coloană îngustă în stânga (tija lui F). */
+#despre-noi hgroup {
+    width: 100%;
+}
+
+#despre-noi > p {
+    width: 70%;
+}
+
+#despre-noi #ingrediente {
+    width: 45%;
+}
+
+/* ===== Ecran mediu: 2 coloane ===== */
+@media screen and (max-width: 1199px) {
+    html {
+        font-size: 16px;
+    }
+
+    main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+            "z1 z1"
+            "z2 z2"
+            "z3 z4"
+            "z5 z6"
+            "z7 z7"
+            "z8 z8";
+    }
+
+    #despre-noi > p {
+        width: 85%;
+    }
+
+    #despre-noi #ingrediente {
+        width: 65%;
+    }
+}
+
+/* ===== Ecran mic: o singură coloană, fără animații ===== */
+@media screen and (max-width: 699px) {
+    html {
+        font-size: 15px;
+    }
+
+    main {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "z1"
+            "z2"
+            "z3"
+            "z4"
+            "z5"
+            "z6"
+            "z7"
+            "z8";
+    }
+
+    #despre-noi > p,
+    #despre-noi #ingrediente {
+        width: 100%;
+    }
+
+    *:not(.fa-beat),
+    *::before,
+    *::after {
+        animation: none !important;
+    }
+}
