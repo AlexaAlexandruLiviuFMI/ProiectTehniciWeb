@@ -373,6 +373,7 @@ app.use(function (req, res, next) {
 });
 
 app.use("/resurse", express.static(path.join(__dirname, "resurse")));
+app.use("/dist", express.static(path.join(__dirname, "node_modules", "bootstrap", "dist")));
 
 app.use(function (req, res, next) {
     res.locals.optiuniMeniu = obGlobal.optiuniMeniu;

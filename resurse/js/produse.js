@@ -232,6 +232,14 @@ window.addEventListener("DOMContentLoaded", function () {
     }
     actualizeazaContor();
 
+    // Etapa 7 - Punctul 1: apariție treptată a cardurilor cu setTimeout
+    const tCard = 80;
+    ordineInitiala.forEach(function (art, idx) {
+        setTimeout(function () {
+            art.classList.add("vizibil");
+        }, (idx + 1) * tCard);
+    });
+
     btnCalculeaza.addEventListener("click", function () {
         if (!valideazaInputuri()) {
             return;
