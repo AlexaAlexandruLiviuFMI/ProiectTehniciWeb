@@ -1,0 +1,48 @@
+/* Stilizare linkuri — Dulce de Poveste (Etapa 4, Punctul 3)
+   Linkuri vizitate cu variabilă CSS, prefix ⮳ pe linkuri externe,
+   pată de culoare cu gradient radial la hover în main și border la :active. */
+
+body {
+    --culoare-link-vizitat: var(--culoare-border);
+    --culoare-pata-link: var(--bg-card);
+}
+
+a:visited {
+    color: var(--culoare-link-vizitat);
+}
+
+/* Linkuri externe: simbol ⮳ cu 50% mai mare decât fontul linkului */
+a[href^="http"]::before {
+    content: "\2BB3\00A0";
+    font-size: 1.5em;
+    color: var(--culoare-border);
+    transition: color 0.35s ease;
+}
+
+a[href^="http"]:hover::before {
+    color: var(--culoare-highlight);
+}
+
+/* Linkuri din conținutul paginii (main): pată radial-gradient + border la :active */
+main a:not(.taburi-video a) {
+    border: 1px solid transparent;
+    background-image: radial-gradient(
+        var(--culoare-pata-link) 0%,
+        var(--culoare-pata-link) 40%,
+        transparent 80%,
+        transparent 100%
+    );
+    background-position: center;
+    background-size: 0% 0%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s ease, color 0.35s ease, border-color 0.15s ease;
+}
+
+main a:not(.taburi-video a):hover {
+    background-size: 100% 100%;
+}
+
+main a:not(.taburi-video a):active,
+footer a:not(#link-top):active {
+    border: 1px solid var(--culoare-text);
+}

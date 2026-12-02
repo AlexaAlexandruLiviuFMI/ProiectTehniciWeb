@@ -1,0 +1,255 @@
+const express = require("express");
+const path = require("path");
+const fs = require("fs");
+
+const app = express();
+const PORT = process.env.PORT || 8080;
+
+app.set("view engine", "ejs");
+
+console.log("Folder index.js (__dirname):", __dirname);
+console.log("Cale fișier (__filename):", __filename);
+console.log("Folder curent de lucru (process.cwd()):", process.cwd());
+
+const obGlobal = {
+    obErori: null
+};
+
+const vect_foldere = ["temp", "logs", "backup", "fisiere_uploadate"];
+for (const folder of vect_foldere) {
+    const caleFolder = path.join(__dirname, folder);
+    if (!fs.existsSync(caleFolder)) {
+        fs.mkdirSync(caleFolder);
+    }
+}
+
+function verificaProprietatiDuplicateInString(continutJson) {
+    // Scanează fiecare obiect {...} din JSON pe stringul brut pentru a detecta chei duplicate
+    const stivaObiecte = [];
+    let inString = false;
+    let escape = false;
+    let stringCurent = "";
+    let asteaptaCheie = false;
+
+    for (let i = 0; i < continutJson.length; i++) {
+        const ch = continutJson[i];
+
+        if (inString) {
+            if (escape) {
+                stringCurent += ch;
+                escape = false;
+            } else if (ch === "\\") {
+                escape = true;
+            } else if (ch === "\"") {
+                inString = false;
+                // Verificăm dacă urmează ":" (deci stringul este o cheie a obiectului curent)
+                let j = i + 1;
+                while (j < continutJson.length && /\s/.test(continutJson[j])) j++;
+                if (continutJson[j] === ":" && stivaObiecte.length > 0 && asteaptaCheie) {
+                    const obiectCurent = stivaObiecte[stivaObiecte.length - 1];
+                    if (obiectCurent.chei.has(stringCurent)) {
+                        console.error(
+                            `[Eroare erori.json] Proprietatea "${stringCurent}" este specificată de mai multe ori în același obiect!`
+                        );
+                    } else {
+                        obiectCurent.chei.add(stringCurent);
+                    }
+                    asteaptaCheie = false;
+                }
+            } else {
+                stringCurent += ch;
+            }
+            continue;
+        }
+
+        if (ch === "\"") {
+            inString = true;
+            stringCurent = "";
+        } else if (ch === "{") {
+            stivaObiecte.push({ chei: new Set() });
+            asteaptaCheie = true;
+        } else if (ch === "}") {
+            stivaObiecte.pop();
+            asteaptaCheie = false;
+        } else if (ch === ",") {
+            if (stivaObiecte.length > 0) {
+                asteaptaCheie = true;
+            }
+        }
+    }
+}
+
+function verificareErori(caleJson) {
+    // 1. Inexistența fișierului erori.json -> mesaj + process.exit()
+    if (!fs.existsSync(caleJson)) {
+        console.error(`[Eroare critică] Fișierul de erori nu există la calea: ${caleJson}`);
+        process.exit(1);
+    }
+
+    const continut = fs.readFileSync(caleJson, "utf-8");
+
+    // 2. Proprietăți duplicate în același obiect (verificare pe string)
+    verificaProprietatiDuplicateInString(continut);
+
+    const dateErori = JSON.parse(continut);
+
+    // 3. Lipsa proprietăților principale
+    for (const prop of ["info_erori", "cale_baza", "eroare_default"]) {
+        if (!(prop in dateErori)) {
+            console.error(`[Eroare erori.json] Lipsește proprietatea obligatorie "${prop}".`);
+        }
+    }
+
+    // 4. Lipsa proprietăților din eroare_default
+    if (dateErori.eroare_default) {
+        for (const prop of ["titlu", "text", "imagine"]) {
+            if (!(prop in dateErori.eroare_default)) {
+                console.error(`[Eroare erori.json] Din "eroare_default" lipsește proprietatea "${prop}".`);
+            }
+        }
+    }
+
+    // 5. Verificare existență folder cale_baza și a imaginilor asociate erorilor
+    if (dateErori.cale_baza) {
+        const caleBazaRel = dateErori.cale_baza.replace(/^\/+/, "");
+        const folderBazaAbs = path.join(__dirname, caleBazaRel);
+
+        if (!fs.existsSync(folderBazaAbs)) {
+            console.error(`[Eroare erori.json] Folderul specificat în "cale_baza" (${folderBazaAbs}) nu există!`);
+        } else {
+            if (dateErori.eroare_default && dateErori.eroare_default.imagine) {
+                const imgDefault = path.join(folderBazaAbs, dateErori.eroare_default.imagine);
+                if (!fs.existsSync(imgDefault)) {
+                    console.error(`[Eroare erori.json] Imaginea pentru "eroare_default" nu există: ${imgDefault}`);
+                }
+            }
+            if (Array.isArray(dateErori.info_erori)) {
+                for (const err of dateErori.info_erori) {
+                    if (err.imagine) {
+                        const imgErr = path.join(folderBazaAbs, err.imagine);
+                        if (!fs.existsSync(imgErr)) {
+                            console.error(`[Eroare erori.json] Imaginea pentru eroarea ${err.identificator} nu există: ${imgErr}`);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 6. Identificatori duplicați în info_erori
+    if (Array.isArray(dateErori.info_erori)) {
+        const grupate = {};
+        for (const err of dateErori.info_erori) {
+            if (!grupate[err.identificator]) {
+                grupate[err.identificator] = [];
+            }
+            grupate[err.identificator].push(err);
+        }
+
+        for (const id in grupate) {
+            if (grupate[id].length > 1) {
+                console.error(`[Eroare erori.json] Există ${grupate[id].length} erori cu același identificator (${id}):`);
+                for (const err of grupate[id]) {
+                    const { identificator, ...restProprietati } = err;
+                    console.error("  ->", restProprietati);
+                }
+            }
+        }
+    }
+}
+
+function initErori() {
+    const caleJson = path.join(__dirname, "resurse", "json", "erori.json");
+    verificareErori(caleJson);
+    const continut = fs.readFileSync(caleJson, "utf-8");
+    obGlobal.obErori = JSON.parse(continut);
+
+    const errDefault = obGlobal.obErori.eroare_default;
+    errDefault.imagine = path.posix.join(obGlobal.obErori.cale_baza, errDefault.imagine);
+
+    for (const eroare of obGlobal.obErori.info_erori) {
+        eroare.imagine = path.posix.join(obGlobal.obErori.cale_baza, eroare.imagine);
+    }
+}
+
+initErori();
+
+function afisareEroare(res, identificator, titlu, text, imagine) {
+    let eroare = obGlobal.obErori.info_erori.find(function (elem) {
+        return elem.identificator == identificator;
+    });
+
+    if (eroare) {
+        if (eroare.status) {
+            res.status(identificator);
+        }
+    } else {
+        eroare = obGlobal.obErori.eroare_default;
+    }
+
+    const titluCustom = titlu || eroare.titlu;
+    const textCustom = text || eroare.text;
+    const imagineCustom = imagine || eroare.imagine;
+
+    res.render("pagini/eroare", {
+        titlu: titluCustom,
+        text: textCustom,
+        imagine: imagineCustom
+    });
+}
+
+// Bonus 414: URL prea lung (> 200 caractere)
+app.use(function (req, res, next) {
+    if (req.url.length > 200) {
+        afisareEroare(res, 414);
+        return;
+    }
+    next();
+});
+
+app.use("/resurse", express.static(path.join(__dirname, "resurse")));
+
+app.get("/favicon.ico", function (req, res) {
+    res.sendFile(path.join(__dirname, "resurse", "ico", "favicon.ico"));
+});
+
+app.get(["/", "/index", "/home"], function (req, res) {
+    res.render("pagini/index", { ip: req.ip });
+});
+
+// Bonus 405: metodă HTTP nepermisă (non-GET/HEAD) pe rutele de pagină
+app.use(function (req, res, next) {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+        afisareEroare(res, 405);
+        return;
+    }
+    next();
+});
+
+app.get("/*pagina", function (req, res) {
+    if (path.extname(req.url) === ".ejs") {
+        afisareEroare(res, 400);
+        return;
+    }
+
+    if (req.url.startsWith("/resurse") && path.extname(req.url) === "") {
+        afisareEroare(res, 403);
+        return;
+    }
+
+    res.render("pagini" + req.url, function (eroare, rezultatRandare) {
+        if (eroare) {
+            if (eroare.message.startsWith("Failed to lookup view")) {
+                afisareEroare(res, 404);
+            } else {
+                afisareEroare(res);
+            }
+        } else {
+            res.send(rezultatRandare);
+        }
+    });
+});
+
+app.listen(PORT, function () {
+    console.log(`Serverul Dulce de Poveste ascultă pe http://localhost:${PORT}`);
+});

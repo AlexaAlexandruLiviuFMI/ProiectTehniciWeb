@@ -1,0 +1,45 @@
+{
+    "cale_baza": "/resurse/imagini/erori",
+    "eroare_default": {
+        "titlu": "Eroare!",
+        "text": "A apărut o eroare neașteptată în cofetăria noastră. Te rugăm să încerci din nou.",
+        "imagine": "default.svg"
+    },
+    "info_erori": [
+        {
+            "identificator": 404,
+            "status": true,
+            "titlu": "404 — Pagina nu a fost găsită",
+            "text": "Ne pare rău, prăjitura sau pagina căutată nu se află în vitrina noastră.",
+            "imagine": "404.svg"
+        },
+        {
+            "identificator": 403,
+            "status": true,
+            "titlu": "403 — Acces interzis",
+            "text": "Nu ai permisiunea să accesezi direct acest folder din laboratorul nostru.",
+            "imagine": "403.svg"
+        },
+        {
+            "identificator": 400,
+            "status": true,
+            "titlu": "400 — Cerere invalidă",
+            "text": "Fișierele template (.ejs) nu pot fi accesate direct din browser.",
+            "imagine": "400.svg"
+        },
+        {
+            "identificator": 405,
+            "status": true,
+            "titlu": "405 — Metodă HTTP nepermisă",
+            "text": "Această pagină acceptă doar cereri de tip GET (vizualizare), nu și metode precum POST, PUT sau DELETE.",
+            "imagine": "405.svg"
+        },
+        {
+            "identificator": 414,
+            "status": true,
+            "titlu": "414 — Adresă URL prea lungă",
+            "text": "Adresa URL trimisă către server depășește lungimea maximă admisă (200 de caractere).",
+            "imagine": "414.svg"
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+/* Stilizare video și subtitrări VTT — Dulce de Poveste (Etapa 4, Punctul 2) */
+
+video {
+    width: 85%;
+    min-width: 240px;
+    max-width: 650px;
+    height: auto;
+    display: block;
+    margin: 1rem 0;
+    border: 2px solid var(--culoare-border);
+    border-radius: 0.5rem;
+}
+
+::cue {
+    background-color: var(--culoare-text);
+    color: #ffffff;
+    text-align: left;
+    font-size: 1rem;
+}
+
+@media screen and (max-width: 699px) {
+    video {
+        width: 100%;
+        min-width: 180px;
+    }
+
+    ::cue {
+        font-size: 0.85rem;
+    }
+}
