@@ -1,0 +1,15 @@
+<section id="galerie-statica">
+    <h2>Galerie de deserturi</h2>
+    <div id="grid-galerie">
+        <% for (const imag of (locals.galerie || [])) { %>
+            <figure>
+                <picture>
+                    <source media="(max-width: 699px)" srcset="<%- imag.fisier_mic %>">
+                    <source media="(max-width: 1199px)" srcset="<%- imag.fisier_mediu %>">
+                    <img src="<%- imag.fisier %>" alt="<%- imag.alt || imag.nume %>" title="<%- imag.descriere %>">
+                </picture>
+                <figcaption><%- imag.descriere %></figcaption>
+            </figure>
+        <% } %>
+    </div>
+</section>

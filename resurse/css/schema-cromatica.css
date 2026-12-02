@@ -33,16 +33,16 @@ h3 {
     color: var(--culoare-text);
 }
 
-a {
+a:not(.btn) {
     color: var(--culoare-text);
 }
 
-a:hover,
-a:focus {
+a:not(.btn):hover,
+a:not(.btn):focus {
     color: var(--culoare-highlight);
 }
 
-a:visited {
+a:not(.btn):visited {
     color: var(--culoare-border);
 }
 

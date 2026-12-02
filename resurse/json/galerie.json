@@ -1,0 +1,148 @@
+{
+    "cale_galerie": "resurse/imagini/galerie",
+    "imagini": [
+        {
+            "cale_relativa": "briose-frisca.png",
+            "nume": "Brioșe cu frișcă",
+            "descriere": "Brioșe pufoase cu frișcă naturală și fructe",
+            "timp": "dimineata",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "clatite.png",
+            "nume": "Clătite cu dulceață",
+            "descriere": "Clătite calde cu dulceață de casă",
+            "timp": "dimineata",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "gogosi.png",
+            "nume": "Gogoși glazurate",
+            "descriere": "Gogoși proaspete cu glazură colorată",
+            "timp": "dimineata",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "ecler-vanilie.png",
+            "nume": "Ecler cu vanilie",
+            "descriere": "Ecler cu cremă de vanilie și glazură fină",
+            "timp": "dimineata",
+            "galerie-animata": true,
+            "licenta": "CC-BY 4.0",
+            "autor": "Dulce de Poveste / FMI Lab",
+            "sursa": "Proiect Tehnici Web"
+        },
+        {
+            "cale_relativa": "fursecuri-unt.png",
+            "nume": "Fursecuri cu unt",
+            "descriere": "Fursecuri fragede cu unt pentru cafeaua de dimineață",
+            "timp": "dimineata",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "vitrina-prajituri.png",
+            "nume": "Vitrina de dimineață",
+            "descriere": "Selecția proaspătă din vitrina de dimineață",
+            "timp": "dimineata",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "prajitura-ciocolata.png",
+            "nume": "Prăjitură cu ciocolată",
+            "descriere": "Prăjitură intensă cu ciocolată belgiană",
+            "timp": "zi",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "tarta-afine.png",
+            "nume": "Tartă cu afine",
+            "descriere": "Tartă crocantă cu cremă de vanilie și afine",
+            "timp": "zi",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "tort-scortisoara.png",
+            "nume": "Tort cu scorțișoară",
+            "descriere": "Tort aromat cu scorțișoară și cremă de caramel",
+            "timp": "zi",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "macarons-colorati.png",
+            "nume": "Macarons asortați",
+            "descriere": "Macarons crocanți cu umplutură de fructe și fistic",
+            "timp": "zi",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "tarta-fructe.png",
+            "nume": "Tartă cu fructe de sezon",
+            "descriere": "Tartă artizanală cu fructe proaspete de sezon",
+            "timp": "zi",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "tort-fistic.png",
+            "nume": "Tort cu fistic",
+            "descriere": "Tort ușor cu mousse de fistic și zmeură",
+            "timp": "zi",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "tort-trandafiri.png",
+            "nume": "Tort cu trandafiri",
+            "descriere": "Tort festiv decorat cu trandafiri din cremă",
+            "timp": "noapte",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "masa-torturi.png",
+            "nume": "Torturi personalizate",
+            "descriere": "Torturi personalizate pentru evenimente de seară",
+            "timp": "noapte",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "candy-bar.png",
+            "nume": "Candy bar festiv",
+            "descriere": "Aranjament complet de candy bar pentru petreceri",
+            "timp": "noapte",
+            "galerie-animata": true,
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "cheesecake-zmeura.png",
+            "nume": "Cheesecake cu zmeură",
+            "descriere": "Cheesecake cremos cu sos de zmeură",
+            "timp": "noapte",
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "mousse-ciocolata.png",
+            "nume": "Mousse de ciocolată neagră",
+            "descriere": "Mousse fin de ciocolată neagră și portocală",
+            "timp": "noapte",
+            "licenta": "CC0"
+        },
+        {
+            "cale_relativa": "prajitura-caramel.png",
+            "nume": "Prăjitură cu caramel sărat",
+            "descriere": "Prăjitură cu straturi de caramel sărat și nuci",
+            "timp": "noapte",
+            "licenta": "CC0"
+        }
+    ]
+}
