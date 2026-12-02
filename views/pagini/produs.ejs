@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title><%- locals.prod.nume %> — Dulce de Poveste</title>
+    <meta name="keywords" content="<%- locals.prod.nume %>, <%- locals.prod.categorie %>, cofetărie artizanală">
+    <meta name="description" content="<%- locals.prod.descriere %>">
+    <%- include("../fragmente/head") %>
+    <link rel="stylesheet" href="/resurse/css/produse.css">
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <%
+            const prod = locals.prod;
+            const zileRo = ["Duminică", "Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă"];
+            const luniRo = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
+            const d = new Date(prod.data_adaugare);
+            const dataRo = `${zileRo[d.getDay()]}, ${d.getDate()}-${luniRo[d.getMonth()]}-${d.getFullYear()}`;
+        %>
+        <section id="sectiune-produs-unic">
+            <h2><%- prod.nume %></h2>
+            <div class="produs-unic-card">
+                <img src="<%- prod.imagine %>" alt="<%- prod.nume %>">
+                <div>
+                    <p><%- prod.descriere %></p>
+                    <ul>
+                        <li><strong>Categorie:</strong> <%- prod.categorie.replace(/_/g, " ") %></li>
+                        <li><strong>Subcategorie:</strong> <%- prod.subcategorie.replace(/_/g, " ") %></li>
+                        <li><strong>Preț:</strong> <%- prod.pret %> lei</li>
+                        <li><strong>Gramaj:</strong> <%- prod.gramaj %> g</li>
+                        <li><strong>Calorii:</strong> <%- prod.calorii %> kcal</li>
+                        <li><strong>Aromă:</strong> <%- prod.aroma %></li>
+                        <li><strong>Ingrediente:</strong> <%- prod.ingrediente %></li>
+                        <li><strong>Fără gluten:</strong> <%- prod.fara_gluten ? "Da" : "Nu" %></li>
+                        <li><strong>Data adăugării:</strong> <time datetime="<%- d.toISOString().split('T')[0] %>"><%- dataRo %></time></li>
+                    </ul>
+                    <p><a href="/produse" class="btn btn-secondary">Înapoi la toate produsele</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <%- include("../fragmente/footer") %>
+</body>
+</html>

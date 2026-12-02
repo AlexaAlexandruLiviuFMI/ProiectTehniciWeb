@@ -3,6 +3,7 @@ const path = require("path");
 const fs = require("fs");
 const sharp = require("sharp");
 const sass = require("sass");
+const { Client } = require("pg");
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -16,9 +17,28 @@ console.log("Folder curent de lucru (process.cwd()):", process.cwd());
 const obGlobal = {
     obErori: null,
     obImagini: null,
+    optiuniMeniu: [],
     folderScss: path.join(__dirname, "resurse", "scss"),
     folderCss: path.join(__dirname, "resurse", "css")
 };
+
+const client = new Client({
+    database: "dulce_de_povest",
+    user: "dulce_user",
+    password: "local_development",
+    host: "localhost",
+    port: 5432
+});
+
+client.connect()
+    .then(() => client.query("SELECT unnest(enum_range(NULL::categ_prajitura)) AS categ"))
+    .then((rez) => {
+        obGlobal.optiuniMeniu = rez.rows.map((r) => r.categ);
+        console.log("Categorii produse încărcate din BD:", obGlobal.optiuniMeniu);
+    })
+    .catch((err) => {
+        console.error("Eroare la conectarea cu PostgreSQL:", err.message);
+    });
 
 const vect_foldere = ["temp", "logs", "backup", "fisiere_uploadate"];
 for (const folder of vect_foldere) {
@@ -354,6 +374,11 @@ app.use(function (req, res, next) {
 
 app.use("/resurse", express.static(path.join(__dirname, "resurse")));
 
+app.use(function (req, res, next) {
+    res.locals.optiuniMeniu = obGlobal.optiuniMeniu;
+    next();
+});
+
 app.get("/favicon.ico", function (req, res) {
     res.sendFile(path.join(__dirname, "resurse", "ico", "favicon.ico"));
 });
@@ -367,6 +392,49 @@ app.get(["/", "/index", "/home"], async function (req, res) {
 app.get("/galerie", async function (req, res) {
     const galerie = await obtineImaginiGalerie();
     res.render("pagini/galerie", { galerie });
+});
+
+app.get("/produse", async function (req, res) {
+    try {
+        let rez;
+        if (req.query.tip) {
+            if (!obGlobal.optiuniMeniu.includes(req.query.tip)) {
+                afisareEroare(res, 404);
+                return;
+            }
+            rez = await client.query("SELECT * FROM prajituri WHERE categorie = $1 ORDER BY id", [req.query.tip]);
+        } else {
+            rez = await client.query("SELECT * FROM prajituri ORDER BY id");
+        }
+        const rezToate = await client.query("SELECT * FROM prajituri ORDER BY id");
+        res.render("pagini/produse", {
+            produse: rez.rows,
+            toateProdusele: rezToate.rows,
+            tipSelectat: req.query.tip || "toate"
+        });
+    } catch (err) {
+        console.error("Eroare la /produse:", err.message);
+        afisareEroare(res);
+    }
+});
+
+app.get("/produs/:id", async function (req, res) {
+    try {
+        const idProdus = parseInt(req.params.id, 10);
+        if (isNaN(idProdus)) {
+            afisareEroare(res, 404);
+            return;
+        }
+        const rez = await client.query("SELECT * FROM prajituri WHERE id = $1", [idProdus]);
+        if (rez.rows.length === 0) {
+            afisareEroare(res, 404);
+            return;
+        }
+        res.render("pagini/produs", { prod: rez.rows[0] });
+    } catch (err) {
+        console.error("Eroare la /produs/:id:", err.message);
+        afisareEroare(res);
+    }
 });
 
 // Bonus 405: metodă HTTP nepermisă (non-GET/HEAD) pe rutele de pagină

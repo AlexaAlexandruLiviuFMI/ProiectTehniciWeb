@@ -1,0 +1,113 @@
+/* Pagina de produse și produs unic — Dulce de Poveste (Etapa 6) */
+
+#sectiune-filtre,
+#sectiune-produse,
+#sectiune-produs-unic {
+    grid-column: 1 / -1;
+}
+
+#grid-produse {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+.produs {
+    padding: 1rem;
+    border: 2px solid var(--culoare-border);
+    border-radius: 0.75rem;
+    background-color: var(--bg-card);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.produs h3 a {
+    text-decoration: none;
+    color: var(--culoare-text);
+}
+
+.produs .categorie-produs {
+    font-weight: 700;
+    color: var(--culoare-highlight);
+    text-transform: capitalize;
+    margin: 0;
+}
+
+.produs .descriere-imagine {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.produs .descriere-imagine p {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.produs .descriere-imagine img {
+    width: 120px;
+    height: 120px;
+    min-width: 120px;
+    max-width: 120px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    border: 1px solid var(--culoare-border);
+}
+
+.produs ul.caracteristici-produs {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin: 0;
+}
+
+.produs.pastrat {
+    border-color: var(--culoare-highlight);
+    box-shadow: 0 0 0 3px rgba(44, 148, 82, 0.35);
+}
+
+.produs .btn-pastreaza.activ {
+    background-color: var(--culoare-highlight);
+    border-color: var(--culoare-highlight);
+    color: #ffffff;
+}
+
+#calcul-fix {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    z-index: 200;
+    padding: 0.85rem 1.25rem;
+    border: 2px solid var(--culoare-border);
+    border-radius: 0.75rem;
+    background-color: var(--culoare-text);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.3);
+}
+
+.produs-unic-card {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    margin-top: 1rem;
+}
+
+.produs-unic-card img {
+    width: 320px;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 2px solid var(--culoare-border);
+}
+
+@media screen and (max-width: 900px) {
+    #grid-produse {
+        grid-template-columns: 1fr;
+    }
+
+    .produs-unic-card {
+        flex-direction: column;
+    }
+}

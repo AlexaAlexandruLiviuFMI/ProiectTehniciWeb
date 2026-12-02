@@ -1,5 +1,13 @@
     <header>
-        <h1><i class="fa-solid fa-cake-candles" aria-hidden="true"></i> Dulce de Poveste — Cofetărie Artizanală</h1>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h1><i class="fa-solid fa-cake-candles" aria-hidden="true"></i> Dulce de Poveste — Cofetărie Artizanală</h1>
+            <div class="form-check form-switch d-inline-flex align-items-center gap-2" id="container-tema">
+                <input class="form-check-input" type="checkbox" role="switch" id="schimba-tema" aria-label="Schimbă tema light/dark">
+                <label class="form-check-label" for="schimba-tema">
+                    <i id="icon-tema" class="fa-solid fa-sun" aria-hidden="true"></i>
+                </label>
+            </div>
+        </div>
         <nav>
             <label id="hamburger" for="ch-menu" aria-label="Deschide meniul">
                 <span class="bara-hamburger"></span>
@@ -19,7 +27,15 @@
                         <li><a href="/#video">Video</a></li>
                     </ul>
                 </li>
-                <li><a href="/produse"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><span class="text-optiune">Meniu / Produse</span></a></li>
+                <li>
+                    <a href="/produse"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><span class="text-optiune">Produse</span></a>
+                    <ul>
+                        <li><a href="/produse">Toate</a></li>
+                        <% for (const opt of (locals.optiuniMeniu || [])) { %>
+                            <li><a href="/produse?tip=<%- opt %>"><%- opt.replace(/_/g, " ") %></a></li>
+                        <% } %>
+                    </ul>
+                </li>
                 <li><a href="/comenzi"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i><span class="text-optiune">Comenzi &amp; Evenimente</span></a></li>
                 <li>
                     <a href="/despre"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="text-optiune">Informații</span></a>

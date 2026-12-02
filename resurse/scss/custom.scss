@@ -21,10 +21,11 @@
         xxl: 1600px
     ),
 
-    // 4. Dimensiunea razelor de border
+    // 4. Dimensiunea razelor și grosimii de border
     $border-radius: 0.75rem,
     $border-radius-sm: 0.5rem,
     $border-radius-lg: 1rem,
+    $btn-border-width: 2px,
 
     // 5. Dimensiunea literelor headingurilor
     $h1-font-size: 2rem,
@@ -35,6 +36,14 @@
     $font-family-sans-serif: ('Nunito', sans-serif),
     $headings-font-family: ('Playfair Display', serif),
 
-    // 7. Variabile suplimentare
+    // 7. Customizare input range (bulină cu 50% mai mare decât font-size html)
+    $form-range-thumb-width: 1.5rem,
+    $form-range-thumb-height: 1.5rem,
+    $form-range-thumb-bg: #2C9452,
+    $form-range-thumb-active-bg: #93432C,
+    $form-range-track-bg: #FFD7CC,
+    $form-range-track-height: 0.5rem,
+
+    // 8. Variabile suplimentare
     $border-color: #2C9094
 );
