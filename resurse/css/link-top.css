@@ -1,0 +1,52 @@
+/* Link top — Dulce de Poveste (Etapa 2, Punctul 7)
+   Buton fix în dreapta-jos, semi-transparent, border dashed rotit la hover,
+   gradient închis -> deschis -> închis și săgeată &#8593; nemișcată în centru. */
+
+#link-top {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    text-decoration: none;
+    opacity: 0.55;
+    transition: opacity 0.5s ease;
+}
+
+#link-top:hover,
+#link-top:focus {
+    opacity: 1;
+}
+
+#link-top .cerc-top {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: 50%;
+    border: 4px dashed var(--culoare-border);
+    background: linear-gradient(
+        to bottom,
+        var(--culoare-border),
+        var(--bg-pagina),
+        var(--culoare-border)
+    );
+    transition: transform 0.5s ease;
+}
+
+#link-top:hover .cerc-top,
+#link-top:focus .cerc-top {
+    transform: rotate(90deg);
+}
+
+#link-top .sageata-top {
+    position: relative;
+    z-index: 1;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--culoare-text);
+}
