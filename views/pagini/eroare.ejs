@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title><%- locals.titlu %> — Dulce de Poveste</title>
+    <meta name="keywords" content="eroare, cofetărie artizanală, Dulce de Poveste">
+    <meta name="description" content="<%- locals.text %>">
+    <%- include("../fragmente/head") %>
+    <link rel="stylesheet" href="/resurse/css/eroare.css">
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <div id="err-coloane">
+            <div id="err-imag">
+                <img src="<%- locals.imagine %>" alt="<%- locals.titlu %>">
+            </div>
+            <section>
+                <h2><%- locals.titlu %></h2>
+                <p><%- locals.text %></p>
+                <p><a href="/">Înapoi la pagina principală</a></p>
+            </section>
+        </div>
+    </main>
+    <%- include("../fragmente/footer") %>
+</body>
+</html>
