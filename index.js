@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const sharp = require("sharp");
+const sass = require("sass");
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -14,7 +15,9 @@ console.log("Folder curent de lucru (process.cwd()):", process.cwd());
 
 const obGlobal = {
     obErori: null,
-    obImagini: null
+    obImagini: null,
+    folderScss: path.join(__dirname, "resurse", "scss"),
+    folderCss: path.join(__dirname, "resurse", "css")
 };
 
 const vect_foldere = ["temp", "logs", "backup", "fisiere_uploadate"];
@@ -233,6 +236,70 @@ async function obtineImaginiGalerie() {
     }
 
     return rezultat;
+}
+
+function compileazaScss(caleScss, caleCss) {
+    if (!caleScss) {
+        return;
+    }
+
+    const absScss = path.isAbsolute(caleScss)
+        ? caleScss
+        : path.join(obGlobal.folderScss, caleScss);
+
+    let absCss;
+    if (!caleCss) {
+        const numeBaza = path.parse(absScss).name + ".css";
+        absCss = path.join(obGlobal.folderCss, numeBaza);
+    } else if (path.isAbsolute(caleCss)) {
+        absCss = caleCss;
+    } else {
+        absCss = path.join(obGlobal.folderCss, caleCss);
+    }
+
+    // Salvare în backup/resurse/css înainte de suprascriere
+    if (fs.existsSync(absCss)) {
+        const folderBackupCss = path.join(__dirname, "backup", "resurse", "css");
+        try {
+            if (!fs.existsSync(folderBackupCss)) {
+                fs.mkdirSync(folderBackupCss, { recursive: true });
+            }
+            const caleBackupFis = path.join(folderBackupCss, path.basename(absCss));
+            fs.copyFileSync(absCss, caleBackupFis);
+        } catch (err) {
+            console.error(`Eroare la copierea în backup pentru ${absCss}:`, err.message);
+        }
+    }
+
+    try {
+        const rez = sass.compile(absScss, { sourceMap: false });
+        fs.writeFileSync(absCss, rez.css);
+    } catch (err) {
+        console.error(`Eroare la compilarea SCSS (${absScss}):`, err.message);
+    }
+}
+
+// Compilare inițială la pornirea serverului
+if (fs.existsSync(obGlobal.folderScss)) {
+    const fisiereScss = fs.readdirSync(obGlobal.folderScss);
+    for (const numeFis of fisiereScss) {
+        if (path.extname(numeFis) === ".scss") {
+            compileazaScss(numeFis);
+        }
+    }
+
+    // Compilare automată la modificarea/crearea fișierelor SCSS
+    fs.watch(obGlobal.folderScss, function (eveniment, numeFis) {
+        if (!numeFis || path.extname(numeFis) !== ".scss") {
+            return;
+        }
+        if (eveniment === "change" || eveniment === "rename") {
+            const caleCompleta = path.join(obGlobal.folderScss, numeFis);
+            if (fs.existsSync(caleCompleta)) {
+                compileazaScss(caleCompleta);
+            }
+        }
+    });
 }
 
 function afisareEroare(res, identificator, titlu, text, imagine) {
