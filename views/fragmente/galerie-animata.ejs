@@ -1,0 +1,13 @@
+<section id="sectiune-galerie-animata">
+    <h2>Galerie animată (<%= (locals.galerieAnimata || []).length %> imagini)</h2>
+    <div class="galerie-animata-container">
+        <div class="grid-animat">
+            <% for (const imag of (locals.galerieAnimata || [])) { %>
+                <figure>
+                    <img src="<%- imag.fisier %>" alt="<%- imag.alt || imag.nume %>" title="<%- imag.descriere %>">
+                    <figcaption><%- imag.nume %></figcaption>
+                </figure>
+            <% } %>
+        </div>
+    </div>
+</section>

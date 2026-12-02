@@ -283,14 +283,14 @@ function compileazaScss(caleScss, caleCss) {
 if (fs.existsSync(obGlobal.folderScss)) {
     const fisiereScss = fs.readdirSync(obGlobal.folderScss);
     for (const numeFis of fisiereScss) {
-        if (path.extname(numeFis) === ".scss") {
+        if (path.extname(numeFis) === ".scss" && !numeFis.startsWith("_")) {
             compileazaScss(numeFis);
         }
     }
 
     // Compilare automată la modificarea/crearea fișierelor SCSS
     fs.watch(obGlobal.folderScss, function (eveniment, numeFis) {
-        if (!numeFis || path.extname(numeFis) !== ".scss") {
+        if (!numeFis || path.extname(numeFis) !== ".scss" || numeFis.startsWith("_")) {
             return;
         }
         if (eveniment === "change" || eveniment === "rename") {
@@ -300,6 +300,23 @@ if (fs.existsSync(obGlobal.folderScss)) {
             }
         }
     });
+}
+
+function obtineGalerieAnimata() {
+    const optiuni = [9, 12, 15];
+    const nr = optiuni[Math.floor(Math.random() * optiuni.length)];
+
+    const eligibile = obGlobal.obImagini.imagini.filter((imag) => imag["galerie-animata"] === true);
+    const selectate = eligibile.slice(0, nr).map((imag) => ({
+        ...imag,
+        fisier: path.posix.join("/", obGlobal.obImagini.cale_galerie, imag.cale_relativa)
+    }));
+
+    const caleVars = path.join(obGlobal.folderScss, "_galerie_animata_vars.scss");
+    fs.writeFileSync(caleVars, `$nr-imagini: ${selectate.length};\n`);
+    compileazaScss("galerie-animata.scss", "galerie-animata.css");
+
+    return selectate;
 }
 
 function afisareEroare(res, identificator, titlu, text, imagine) {
@@ -343,7 +360,8 @@ app.get("/favicon.ico", function (req, res) {
 
 app.get(["/", "/index", "/home"], async function (req, res) {
     const galerie = await obtineImaginiGalerie();
-    res.render("pagini/index", { ip: req.ip, galerie });
+    const galerieAnimata = obtineGalerieAnimata();
+    res.render("pagini/index", { ip: req.ip, galerie, galerieAnimata });
 });
 
 app.get("/galerie", async function (req, res) {
