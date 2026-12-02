@@ -1,0 +1,31 @@
+{
+  "name": "dulce-de-poveste",
+  "version": "1.0.0",
+  "description": "Proiect web pentru o cofetărie și patiserie artizanală (Dulce de Poveste), cu prezentarea produselor, comenzi personalizate și informații despre ingrediente și alergeni.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlexaAlexandruLiviuFMI/ProiectTehniciWeb.git"
+  },
+  "keywords": [
+    "cofetărie artizanală",
+    "prăjituri de casă",
+    "torturi personalizate",
+    "candy bar",
+    "ingrediente naturale"
+  ],
+  "author": "Alexa Alexandru-Liviu",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AlexaAlexandruLiviuFMI/ProiectTehniciWeb/issues"
+  },
+  "homepage": "https://github.com/AlexaAlexandruLiviuFMI/ProiectTehniciWeb#readme",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  }
+}
