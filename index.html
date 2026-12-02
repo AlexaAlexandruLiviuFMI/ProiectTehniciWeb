@@ -26,14 +26,22 @@
     <link rel="stylesheet" href="resurse/css/taburi.css">
     <link rel="stylesheet" href="resurse/css/link-top.css">
     <link rel="stylesheet" href="resurse/css/mathml.css">
+    <link rel="stylesheet" href="resurse/css/nav.css">
+    <link rel="stylesheet" href="resurse/css/print.css">
 </head>
 <body>
     <header>
         <h1><i class="fa-solid fa-cake-candles" aria-hidden="true"></i> Dulce de Poveste — Cofetărie Artizanală</h1>
         <nav>
-            <ul>
-                <li>
-                    <a href="index.html">Acasă</a>
+            <label id="hamburger" for="ch-menu" aria-label="Deschide meniul">
+                <span class="bara-hamburger"></span>
+                <span class="bara-hamburger"></span>
+                <span class="bara-hamburger"></span>
+            </label>
+            <input type="checkbox" id="ch-menu">
+            <ul class="meniu">
+                <li class="optiune-acasa">
+                    <a href="index.html"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="text-optiune">Acasă</span></a>
                     <ul>
                         <li><a href="#despre-noi">Povestea noastră</a></li>
                         <li><a href="#produse">Produse</a></li>
@@ -43,10 +51,15 @@
                         <li><a href="#video">Video</a></li>
                     </ul>
                 </li>
-                <li><a href="produse.html">Meniu / Produse</a></li>
-                <li><a href="comenzi.html">Comenzi &amp; Evenimente</a></li>
-                <li><a href="despre.html">Despre noi</a></li>
-                <li><a href="contact.html">Contact</a></li>
+                <li><a href="produse.html"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><span class="text-optiune">Meniu / Produse</span></a></li>
+                <li><a href="comenzi.html"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i><span class="text-optiune">Comenzi &amp; Evenimente</span></a></li>
+                <li>
+                    <a href="despre.html"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="text-optiune">Informații</span></a>
+                    <ul>
+                        <li><a href="despre.html">Despre noi</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </li>
             </ul>
         </nav>
     </header>
@@ -290,6 +303,8 @@
         </address>
         <iframe src="https://www.google.com/maps?q=Facultatea+de+Matematica+si+Informatica+Bucuresti&amp;output=embed" width="600" height="350" title="Locația cofetăriei pe Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
         <p><small>&copy; Dulce de Poveste. Pagină creată la <time datetime="2026-12-01">1 decembrie 2026</time>.</small></p>
+        <p id="banner-print">Acesta este un proiect școlar!</p>
     </footer>
+    <div id="watermark">Alexa<br>Alexandru-Liviu</div>
 </body>
 </html>
