@@ -118,7 +118,7 @@ table {
         width: 100%;
     }
 
-    *:not(.fa-beat),
+    *:not(.fa-beat):not(.meniu),
     *::before,
     *::after {
         animation: none !important;

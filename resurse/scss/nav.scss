@@ -1,0 +1,241 @@
+// Meniu derulant responsive — Dulce de Poveste (Etapa 3, Punctul 1)
+// Scris în SASS cu imbricare, @extend, variabile SASS și variabile CSS pe body.
+
+$inaltime-meniu: 2.8rem;
+$latime-submeniu: 13rem;
+$timp-tranzitie: 0.35s;
+$grosime-bara: 0.25rem;
+$breakpoint-mediu: 1199px;
+$breakpoint-mic: 699px;
+
+// Variabile CSS dependente de tema cromatică (declarate pe body)
+body {
+    --meniu-bg: var(--culoare-text);
+    --meniu-text: #ffffff;
+    --meniu-hover-bg: var(--bg-card);
+    --meniu-hover-text: var(--culoare-text);
+    --meniu-border: var(--culoare-border);
+    --meniu-accent: var(--culoare-highlight);
+}
+
+// Placeholder pentru @extend: stil comun de buton în meniu și submeniu
+%buton-meniu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    height: $inaltime-meniu;
+    padding: 0 1rem;
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--meniu-text);
+    background-color: var(--meniu-bg);
+    transition: background-color $timp-tranzitie ease, color $timp-tranzitie ease;
+    cursor: pointer;
+}
+
+@keyframes aparitie-meniu-mic {
+    0% {
+        opacity: 0;
+        transform: rotate(-12deg) scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: rotate(0deg) scale(1);
+    }
+}
+
+nav {
+    position: relative;
+    background-color: var(--meniu-bg);
+    border-radius: 0.5rem;
+    margin-top: 0.75rem;
+    z-index: 50;
+
+    #hamburger {
+        display: none;
+        padding: 0.6rem 1rem;
+        color: var(--meniu-text);
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+
+    #ch-menu {
+        display: none;
+    }
+
+    ul.meniu {
+        display: flex;
+        flex-wrap: nowrap;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        > li {
+            position: relative;
+            flex: 1 1 auto;
+            border-right: 1px solid var(--meniu-border);
+
+            &:last-child {
+                border-right: none;
+            }
+
+            > a {
+                @extend %buton-meniu;
+                position: relative;
+                overflow: hidden;
+
+                // Bara cu gradient în 2 culori (se confundă cu fundalul inițial,
+                // apoi la hover gradientul se plimbă făcând vizibilă a doua culoare)
+                &::after {
+                    content: "";
+                    position: absolute;
+                    left: 0;
+                    bottom: 0;
+                    width: 100%;
+                    height: $grosime-bara;
+                    background-image: linear-gradient(
+                        to right,
+                        var(--meniu-bg) 0%,
+                        var(--meniu-bg) 50%,
+                        var(--meniu-accent) 50%,
+                        var(--bg-pagina) 100%
+                    );
+                    background-size: 200% 100%;
+                    background-position: 0% 0%;
+                    transition: background-position $timp-tranzitie ease;
+                }
+
+                &:hover::after,
+                &:focus::after {
+                    background-position: 100% 0%;
+                }
+            }
+
+            // Submeniu: scalat vertical din centru de la 0 la înălțimea totală
+            > ul {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                min-width: $latime-submeniu;
+                width: 100%;
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                background-color: var(--meniu-bg);
+                border: 1px solid var(--meniu-border);
+                box-shadow: 0 0.4rem 0.8rem rgba(0, 0, 0, 0.2);
+                transform: scaleY(0);
+                transform-origin: center;
+                opacity: 0;
+                visibility: hidden;
+                transition: transform $timp-tranzitie ease, opacity $timp-tranzitie ease, visibility $timp-tranzitie ease;
+                z-index: 60;
+
+                > li {
+                    border-bottom: 1px solid var(--meniu-border);
+
+                    &:last-child {
+                        border-bottom: none;
+                    }
+
+                    > a {
+                        @extend %buton-meniu;
+                        height: auto;
+                        min-height: 2.4rem;
+                        padding: 0.45rem 0.85rem;
+                        justify-content: flex-start;
+
+                        &:hover,
+                        &:focus {
+                            background-color: var(--meniu-hover-bg);
+                            color: var(--meniu-hover-text);
+                        }
+                    }
+                }
+            }
+
+            &:hover > ul,
+            &:focus-within > ul {
+                transform: scaleY(1);
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+    }
+}
+
+// ===== Ecran mediu: text mai mic, pe opțiunile principale rămân doar iconurile =====
+@media screen and (max-width: $breakpoint-mediu) {
+    nav {
+        ul.meniu {
+            font-size: 0.9rem;
+
+            > li > a .text-optiune {
+                display: none;
+            }
+        }
+    }
+}
+
+// ===== Ecran mic: hamburger menu, icon căsuță, rotație + opacitate, fără bară glisantă =====
+@media screen and (max-width: $breakpoint-mic) {
+    nav {
+        #hamburger {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        ul.meniu {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            transform-origin: top left;
+
+            > li {
+                border-right: none;
+                border-top: 1px solid var(--meniu-border);
+
+                > a .text-optiune {
+                    display: inline;
+                }
+
+                // Opțiunea Acasă arată doar iconul-căsuță
+                &.optiune-acasa > a .text-optiune {
+                    display: none;
+                }
+
+                > a {
+                    &::after {
+                        display: none;
+                    }
+
+                    &:hover,
+                    &:focus {
+                        background-color: var(--meniu-hover-bg);
+                        color: var(--meniu-hover-text);
+                    }
+                }
+
+                > ul {
+                    position: static;
+                    width: 100%;
+                    box-shadow: none;
+                    border: none;
+                    border-top: 1px solid var(--meniu-border);
+                    display: none;
+                }
+
+                &:hover > ul,
+                &:focus-within > ul {
+                    display: block;
+                }
+            }
+        }
+
+        #ch-menu:checked ~ ul.meniu {
+            display: flex;
+            animation: aparitie-meniu-mic $timp-tranzitie ease forwards;
+        }
+    }
+}

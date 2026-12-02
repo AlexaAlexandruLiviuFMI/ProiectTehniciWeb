@@ -1,0 +1,178 @@
+body {
+  --meniu-bg: var(--culoare-text);
+  --meniu-text: #ffffff;
+  --meniu-hover-bg: var(--bg-card);
+  --meniu-hover-text: var(--culoare-text);
+  --meniu-border: var(--culoare-border);
+  --meniu-accent: var(--culoare-highlight);
+}
+
+nav ul.meniu > li > ul > li > a, nav ul.meniu > li > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.8rem;
+  padding: 0 1rem;
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--meniu-text);
+  background-color: var(--meniu-bg);
+  transition: background-color 0.35s ease, color 0.35s ease;
+  cursor: pointer;
+}
+
+@keyframes aparitie-meniu-mic {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+nav {
+  position: relative;
+  background-color: var(--meniu-bg);
+  border-radius: 0.5rem;
+  margin-top: 0.75rem;
+  z-index: 50;
+}
+nav #hamburger {
+  display: none;
+  padding: 0.6rem 1rem;
+  color: var(--meniu-text);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+nav #ch-menu {
+  display: none;
+}
+nav ul.meniu {
+  display: flex;
+  flex-wrap: nowrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+nav ul.meniu > li {
+  position: relative;
+  flex: 1 1 auto;
+  border-right: 1px solid var(--meniu-border);
+}
+nav ul.meniu > li:last-child {
+  border-right: none;
+}
+nav ul.meniu > li > a {
+  position: relative;
+  overflow: hidden;
+}
+nav ul.meniu > li > a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 0.25rem;
+  background-image: linear-gradient(to right, var(--meniu-bg) 0%, var(--meniu-bg) 50%, var(--meniu-accent) 50%, var(--bg-pagina) 100%);
+  background-size: 200% 100%;
+  background-position: 0% 0%;
+  transition: background-position 0.35s ease;
+}
+nav ul.meniu > li > a:hover::after, nav ul.meniu > li > a:focus::after {
+  background-position: 100% 0%;
+}
+nav ul.meniu > li > ul {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 13rem;
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background-color: var(--meniu-bg);
+  border: 1px solid var(--meniu-border);
+  box-shadow: 0 0.4rem 0.8rem rgba(0, 0, 0, 0.2);
+  transform: scaleY(0);
+  transform-origin: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.35s ease, opacity 0.35s ease, visibility 0.35s ease;
+  z-index: 60;
+}
+nav ul.meniu > li > ul > li {
+  border-bottom: 1px solid var(--meniu-border);
+}
+nav ul.meniu > li > ul > li:last-child {
+  border-bottom: none;
+}
+nav ul.meniu > li > ul > li > a {
+  height: auto;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.85rem;
+  justify-content: flex-start;
+}
+nav ul.meniu > li > ul > li > a:hover, nav ul.meniu > li > ul > li > a:focus {
+  background-color: var(--meniu-hover-bg);
+  color: var(--meniu-hover-text);
+}
+nav ul.meniu > li:hover > ul, nav ul.meniu > li:focus-within > ul {
+  transform: scaleY(1);
+  opacity: 1;
+  visibility: visible;
+}
+
+@media screen and (max-width: 1199px) {
+  nav ul.meniu {
+    font-size: 0.9rem;
+  }
+  nav ul.meniu > li > a .text-optiune {
+    display: none;
+  }
+}
+@media screen and (max-width: 699px) {
+  nav #hamburger {
+    display: inline-flex;
+    align-items: center;
+  }
+  nav ul.meniu {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    transform-origin: top left;
+  }
+  nav ul.meniu > li {
+    border-right: none;
+    border-top: 1px solid var(--meniu-border);
+  }
+  nav ul.meniu > li > a .text-optiune {
+    display: inline;
+  }
+  nav ul.meniu > li.optiune-acasa > a .text-optiune {
+    display: none;
+  }
+  nav ul.meniu > li > a::after {
+    display: none;
+  }
+  nav ul.meniu > li > a:hover, nav ul.meniu > li > a:focus {
+    background-color: var(--meniu-hover-bg);
+    color: var(--meniu-hover-text);
+  }
+  nav ul.meniu > li > ul {
+    position: static;
+    width: 100%;
+    box-shadow: none;
+    border: none;
+    border-top: 1px solid var(--meniu-border);
+    display: none;
+  }
+  nav ul.meniu > li:hover > ul, nav ul.meniu > li:focus-within > ul {
+    display: block;
+  }
+  nav #ch-menu:checked ~ ul.meniu {
+    display: flex;
+    animation: aparitie-meniu-mic 0.35s ease forwards;
+  }
+}
