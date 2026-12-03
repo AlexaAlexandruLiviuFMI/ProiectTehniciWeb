@@ -3,7 +3,7 @@ const path = require("path");
 const fs = require("fs");
 const sharp = require("sharp");
 const sass = require("sass");
-const { Client } = require("pg");
+const AccesBD = require("./module_proprii/accesbd.js");
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -22,16 +22,16 @@ const obGlobal = {
     folderCss: path.join(__dirname, "resurse", "css")
 };
 
-const client = new Client({
+const accesBD = AccesBD.getInstanta({
     database: "dulce_de_povest",
     user: "dulce_user",
     password: "local_development",
     host: "localhost",
     port: 5432
 });
+const client = accesBD.getClient();
 
-client.connect()
-    .then(() => client.query("SELECT unnest(enum_range(NULL::categ_prajitura)) AS categ"))
+client.query("SELECT unnest(enum_range(NULL::categ_prajitura)) AS categ")
     .then((rez) => {
         obGlobal.optiuniMeniu = rez.rows.map((r) => r.categ);
         console.log("Categorii produse încărcate din BD:", obGlobal.optiuniMeniu);
@@ -48,6 +48,10 @@ for (const folder of vect_foldere) {
     }
 }
 
+/**
+ * Verifică pe stringul brut al fișierului JSON dacă există chei duplicate în același obiect.
+ * @param {string} continutJson Conținutul brut al fișierului JSON
+ */
 function verificaProprietatiDuplicateInString(continutJson) {
     // Scanează fiecare obiect {...} din JSON pe stringul brut pentru a detecta chei duplicate
     const stivaObiecte = [];
@@ -104,6 +108,10 @@ function verificaProprietatiDuplicateInString(continutJson) {
     }
 }
 
+/**
+ * Validează existența și structura fișierului erori.json și a imaginilor asociate.
+ * @param {string} caleJson Calea absolută către erori.json
+ */
 function verificareErori(caleJson) {
     // 1. Inexistența fișierului erori.json -> mesaj + process.exit()
     if (!fs.existsSync(caleJson)) {
@@ -183,6 +191,9 @@ function verificareErori(caleJson) {
     }
 }
 
+/**
+ * Încarcă erorile din erori.json în obGlobal.obErori și construiește căile imaginilor.
+ */
 function initErori() {
     const caleJson = path.join(__dirname, "resurse", "json", "erori.json");
     verificareErori(caleJson);
@@ -199,6 +210,9 @@ function initErori() {
 
 initErori();
 
+/**
+ * Încarcă datele galeriilor din galerie.json în obGlobal.obImagini.
+ */
 function initImagini() {
     const caleJson = path.join(__dirname, "resurse", "json", "galerie.json");
     const continut = fs.readFileSync(caleJson, "utf-8");
@@ -207,6 +221,10 @@ function initImagini() {
 
 initImagini();
 
+/**
+ * Filtrează imaginile galeriei după intervalul orar curent și generează variantele redimensionate cu sharp.
+ * @returns {Promise<Array<Object>>} Lista de imagini pregătite pentru randare
+ */
 async function obtineImaginiGalerie() {
     // Schimbă dataCurenta pentru a testa afișarea pe alte intervale orare
     const dataCurenta = new Date();
@@ -258,6 +276,11 @@ async function obtineImaginiGalerie() {
     return rezultat;
 }
 
+/**
+ * Compilează un fișier SCSS în CSS, salvând anterior versiunea veche în backup/resurse/css.
+ * @param {string} caleScss Calea către fișierul SCSS
+ * @param {string} [caleCss] Calea opțională către fișierul CSS rezultat
+ */
 function compileazaScss(caleScss, caleCss) {
     if (!caleScss) {
         return;
@@ -322,6 +345,10 @@ if (fs.existsSync(obGlobal.folderScss)) {
     });
 }
 
+/**
+ * Selectează un număr aleator (9, 12 sau 15) de imagini pentru galeria animată și recompilează SCSS-ul.
+ * @returns {Array<Object>} Imaginile selectate pentru galeria animată
+ */
 function obtineGalerieAnimata() {
     const optiuni = [9, 12, 15];
     const nr = optiuni[Math.floor(Math.random() * optiuni.length)];
@@ -339,6 +366,14 @@ function obtineGalerieAnimata() {
     return selectate;
 }
 
+/**
+ * Afișează pagina de eroare folosind template-ul eroare.ejs.
+ * @param {import("express").Response} res Obiectul Response Express
+ * @param {number} [identificator] Codul numeric al erorii (ex. 404, 403)
+ * @param {string} [titlu] Titlu personalizat
+ * @param {string} [text] Text personalizat
+ * @param {string} [imagine] Cale imagine personalizată
+ */
 function afisareEroare(res, identificator, titlu, text, imagine) {
     let eroare = obGlobal.obErori.info_erori.find(function (elem) {
         return elem.identificator == identificator;
