@@ -23,6 +23,17 @@
     gap: 0.6rem;
 }
 
+.produs.animat-intrare {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.produs.animat-intrare.vizibil {
+    opacity: 1;
+    transform: translateY(0);
+}
+
 .produs h3 a {
     text-decoration: none;
     color: var(--culoare-text);
