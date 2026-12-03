@@ -3,7 +3,11 @@ const path = require("path");
 const fs = require("fs");
 const sharp = require("sharp");
 const sass = require("sass");
+const session = require("express-session");
+const formidable = require("formidable");
 const AccesBD = require("./module_proprii/accesbd.js");
+const { Utilizator } = require("./module_proprii/utilizator.js");
+const Drepturi = require("./module_proprii/drepturi.js");
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -46,6 +50,10 @@ for (const folder of vect_foldere) {
     if (!fs.existsSync(caleFolder)) {
         fs.mkdirSync(caleFolder);
     }
+}
+const folderPozeUtilizatori = path.join(__dirname, "fisiere_uploadate", "poze_utilizatori");
+if (!fs.existsSync(folderPozeUtilizatori)) {
+    fs.mkdirSync(folderPozeUtilizatori, { recursive: true });
 }
 
 /**
@@ -408,10 +416,19 @@ app.use(function (req, res, next) {
 });
 
 app.use("/resurse", express.static(path.join(__dirname, "resurse")));
+app.use("/fisiere_uploadate", express.static(path.join(__dirname, "fisiere_uploadate")));
 app.use("/dist", express.static(path.join(__dirname, "node_modules", "bootstrap", "dist")));
+
+app.use(session({
+    secret: "dulce_de_poveste_sesiune_2026",
+    resave: true,
+    saveUninitialized: false
+}));
 
 app.use(function (req, res, next) {
     res.locals.optiuniMeniu = obGlobal.optiuniMeniu;
+    res.locals.utilizator = req.session.utilizator || null;
+    res.locals.Drepturi = Drepturi;
     next();
 });
 
