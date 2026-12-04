@@ -1,4 +1,4 @@
-// Gestionare cookie-uri și banner — Dulce de Poveste (Etapa 7, Punctul 2)
+// Gestionare cookie-uri și banner - Dulce de Poveste (Etapa 7, Punctul 2)
 
 function setCookie(nume, val, timpExpirare) {
     const d = new Date();
