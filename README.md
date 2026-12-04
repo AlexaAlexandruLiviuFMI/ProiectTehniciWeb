@@ -68,3 +68,47 @@ Generată cu ajutorul [Adobe Color Wheel](https://color.adobe.com/create/color-w
 * **Cofetăria Armand** (`https://www.cofetariaarmand.ro`) — *Pro:* Formular comandă rapid, delimitare clară. *Contra:* Design ușor învechit, poze cu dimensiuni neuniforme.
 * **Cofetăria Alice** (`https://www.cofetariaalice.ro`) — *Pro:* Încărcare rapidă, info clare ridicare/livrare. *Contra:* Lipsă filtre alergeni, ierarhie text slabă.
 * **Mara Mura** (`https://www.maramura.ro`) — *Pro:* Identitate modernă, descrieri apetisante. *Contra:* Navigare mai greoaie, alergeni mai puțin vizibili.
+
+
+## Surse și atribuiri (Imagini & Asset-uri)
+
+Toate fotografiile din site provin de pe **Wikimedia Commons** (licențe libere `CC0` / `CC BY-SA`), iar restul resurselor folosesc licențe open-source:
+
+### Imagini principale & hartă (`resurse/imagini/`)
+| Fișier | Autor | Licență | Sursă |
+| --- | --- | --- | --- |
+| `prajituri-mare.jpg` / `mediu` / `mic` | Greenville Daily Photo | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AThe_Bakery_off_Augusta.jpg) |
+| `cofetarie-harta.jpg` | Andy Li | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ABakery_products_on_the_counter_of_Jacob's_Bakery_%2B_Cafe_2024-04-15.jpg) |
+
+### Imagini galerie (`resurse/imagini/galerie/`, metadate și în `resurse/json/galerie.json`)
+| Fișier | Autor | Licență | Sursă |
+| --- | --- | --- | --- |
+| `briose-frisca.png` | Noah Wulf | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AChocolate_Cupcake_with_Purple_frosting.jpg) |
+| `clatite.png` | JIP | CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3APancakes_in_Lapland.jpg) |
+| `gogosi.png` | Unknown author | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AGlazed_doughnut_(1387303).jpg) |
+| `ecler-vanilie.png` | Svetlov Artem | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3A%D0%AD%D0%BA%D0%BB%D0%B5%D1%80_%D0%B2_%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B5%2C_%D0%B4%D0%BE%D1%80%D0%BE%D0%B3%D0%BE%D0%B9.jpg) |
+| `fursecuri-unt.png` | sdnet01 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ADanish-butter-cookies-1032894.jpg) |
+| `vitrina-prajituri.png` | Tirithel | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ADulces_de_Utrera.jpg) |
+| `prajitura-ciocolata.png` | ConsciousBurning | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AVegan_chocolate_cake_with_sliced_strawberries.jpg) |
+| `tarta-afine.png` | Andy Li | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ABlueberry_tart_-_ease_2025-08-29.jpg) |
+| `tort-scortisoara.png` | Melissa Doroquez | CC BY-SA 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AWalnut_cinnamon_coffee_cake.jpg) |
+| `macarons-colorati.png` | Shisma | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AFrench_macaroons.jpg) |
+| `tarta-fructe.png` | Sarransh Agrawal | CC BY-SA 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AFruit_and_mango_Mousse_tart.jpg) |
+| `tort-fistic.png` | Andy Li | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3APistachio%2C_Raspberry%2C_%26_Almond_Cake_-_Garden_Caf%C3%A9_Brighton_2025-09-04.jpg) |
+| `tort-trandafiri.png` | Alicia Zinn (Pexels) | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AFondant_Cake_decorated_with_flowers.jpg) |
+| `masa-torturi.png` | Shixart1985 | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AFocus_on_bundt_cake_on_the_table_with_guests.jpg) |
+| `candy-bar.png` | terri_bateman | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3A-365_carnival_treats_(27665571746).jpg) |
+| `cheesecake-zmeura.png` | Gerda Arendt | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ACheesecake%2C_Steckenroth.jpg) |
+| `mousse-ciocolata.png` | Gerda Arendt | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ADessert_with_mandarines_and_white_chocolate_mousse%2C_Hannover.jpg) |
+| `prajitura-caramel.png` | Andy Li | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ASea_Salt_Caramel%2C_Banana_%26_Pecan_Cake_-_GAIL's_2025-06-11.jpg) |
+
+### Alte resurse & asset-uri
+* **Fonturi:** `Nunito` și `Playfair Display` — [Google Fonts](https://fonts.google.com/) (SIL Open Font License)
+* **Iconuri:** [Font Awesome Free 6.3.0](https://fontawesome.com/) (CC BY 4.0 / SIL OFL / MIT)
+* **Framework CSS/JS:** [Bootstrap 5](https://getbootstrap.com/) (MIT License)
+* **Videoclipuri YouTube (`<iframe>` în `index.ejs`):**
+  * `https://www.youtube.com/watch?v=S9ymflw3Ik4` (*Macarons la tine acasă*)
+  * `https://www.youtube.com/watch?v=29FF2djli8A` (*Macarons pentru oricine*)
+  * `https://www.youtube.com/watch?v=q6UqhPxqCGA` (*Macaron 101*)
+* **Video & Audio locale (`Chocolate.mp4`/`.ogv`, `music-1Mp3.mp3`/`.ogg`):** fișiere preluate din materialele de exemplu ale cursului Tehnici Web (`curs 4`)
+* **SVG-uri proprii (`erori/*.svg`, `border-galerie.svg`, `default-user.svg`):** create local pentru proiect
