@@ -3,77 +3,125 @@
     transform-origin: 200px 150px;
     transform: translate(-0px, -0px) rotate(0deg);
   }
-  6.1111111111% {
+  3.6666666667% {
     transform-origin: 200px 150px;
     transform: translate(-0px, -0px) rotate(360deg);
   }
-  11.1111111111% {
+  6.6666666667% {
     transform-origin: 200px 450px;
     transform: translate(-0px, -300px) rotate(0deg);
   }
-  17.2222222222% {
+  10.3333333333% {
     transform-origin: 200px 450px;
     transform: translate(-0px, -300px) rotate(360deg);
   }
-  22.2222222222% {
+  13.3333333333% {
     transform-origin: 1000px 450px;
     transform: translate(-800px, -300px) rotate(0deg);
   }
-  28.3333333333% {
+  17% {
     transform-origin: 1000px 450px;
     transform: translate(-800px, -300px) rotate(360deg);
   }
-  33.3333333333% {
+  20% {
     transform-origin: 600px 450px;
     transform: translate(-400px, -300px) rotate(0deg);
   }
-  39.4444444444% {
+  23.6666666667% {
     transform-origin: 600px 450px;
     transform: translate(-400px, -300px) rotate(360deg);
   }
-  44.4444444444% {
+  26.6666666667% {
     transform-origin: 600px 150px;
     transform: translate(-400px, -0px) rotate(0deg);
   }
-  50.5555555556% {
+  30.3333333333% {
     transform-origin: 600px 150px;
     transform: translate(-400px, -0px) rotate(360deg);
   }
-  55.5555555556% {
+  33.3333333333% {
     transform-origin: 1000px 150px;
     transform: translate(-800px, -0px) rotate(0deg);
   }
-  61.6666666667% {
+  37% {
     transform-origin: 1000px 150px;
     transform: translate(-800px, -0px) rotate(360deg);
   }
-  66.6666666667% {
+  40% {
     transform-origin: 1000px 750px;
     transform: translate(-800px, -600px) rotate(0deg);
   }
-  72.7777777778% {
+  43.6666666667% {
     transform-origin: 1000px 750px;
     transform: translate(-800px, -600px) rotate(360deg);
   }
-  77.7777777778% {
+  46.6666666667% {
     transform-origin: 200px 750px;
     transform: translate(-0px, -600px) rotate(0deg);
   }
-  83.8888888889% {
+  50.3333333333% {
     transform-origin: 200px 750px;
     transform: translate(-0px, -600px) rotate(360deg);
   }
-  88.8888888889% {
+  53.3333333333% {
     transform-origin: 600px 750px;
     transform: translate(-400px, -600px) rotate(0deg);
   }
-  95% {
+  57% {
     transform-origin: 600px 750px;
     transform: translate(-400px, -600px) rotate(360deg);
   }
+  60% {
+    transform-origin: 200px 1050px;
+    transform: translate(-0px, -900px) rotate(0deg);
+  }
+  63.6666666667% {
+    transform-origin: 200px 1050px;
+    transform: translate(-0px, -900px) rotate(360deg);
+  }
+  66.6666666667% {
+    transform-origin: 600px 1050px;
+    transform: translate(-400px, -900px) rotate(0deg);
+  }
+  70.3333333333% {
+    transform-origin: 600px 1050px;
+    transform: translate(-400px, -900px) rotate(360deg);
+  }
+  73.3333333333% {
+    transform-origin: 1000px 1050px;
+    transform: translate(-800px, -900px) rotate(0deg);
+  }
+  77% {
+    transform-origin: 1000px 1050px;
+    transform: translate(-800px, -900px) rotate(360deg);
+  }
+  80% {
+    transform-origin: 1000px 1350px;
+    transform: translate(-800px, -1200px) rotate(0deg);
+  }
+  83.6666666667% {
+    transform-origin: 1000px 1350px;
+    transform: translate(-800px, -1200px) rotate(360deg);
+  }
+  86.6666666667% {
+    transform-origin: 600px 1350px;
+    transform: translate(-400px, -1200px) rotate(0deg);
+  }
+  90.3333333333% {
+    transform-origin: 600px 1350px;
+    transform: translate(-400px, -1200px) rotate(360deg);
+  }
+  93.3333333333% {
+    transform-origin: 200px 1350px;
+    transform: translate(-0px, -1200px) rotate(0deg);
+  }
+  97% {
+    transform-origin: 200px 1350px;
+    transform: translate(-0px, -1200px) rotate(360deg);
+  }
   100% {
-    transform-origin: 600px 750px;
-    transform: translate(-400px, -600px) rotate(0deg);
+    transform-origin: 200px 1350px;
+    transform: translate(-0px, -1200px) rotate(0deg);
   }
 }
 #sectiune-galerie-animata {
@@ -93,10 +141,10 @@
 .galerie-animata-container .grid-animat {
   display: grid;
   grid-template-columns: repeat(3, 400px);
-  grid-template-rows: repeat(3, 300px);
+  grid-template-rows: repeat(5, 300px);
   width: 1200px;
-  height: 900px;
-  animation: animatie-galerie 22.5s ease-in-out infinite alternate;
+  height: 1500px;
+  animation: animatie-galerie 37.5s ease-in-out infinite alternate;
 }
 .galerie-animata-container .grid-animat:hover {
   animation-play-state: paused;
