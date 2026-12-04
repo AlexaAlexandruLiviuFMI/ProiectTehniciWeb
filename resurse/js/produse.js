@@ -1,4 +1,4 @@
-// Filtrare, sortare, calculare și resetare produse — Dulce de Poveste (Etapa 6)
+// Filtrare, sortare, calculare și resetare produse - Dulce de Poveste (Etapa 6)
 window.addEventListener("DOMContentLoaded", function () {
     const inpNume = document.getElementById("inp-nume");
     const inpGramaj = document.getElementById("inp-gramaj");

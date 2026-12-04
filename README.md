@@ -1,4 +1,4 @@
-# Dulce de Poveste — Cofetărie Artizanală
+# Dulce de Poveste - Cofetărie Artizanală
 
 Proiect web pentru o cofetărie și patiserie artizanală (**Dulce de Poveste**), care include prezentarea produselor, configurarea comenzilor personalizate de torturi și Candy Bar, precum și informații transparente despre ingrediente și alergeni.
 
@@ -6,8 +6,8 @@ Proiect web pentru o cofetărie și patiserie artizanală (**Dulce de Poveste**)
 
 ## Tehnologii utilizate
 
-* **HTML5** — Structură semantică pe 5 pagini interconectate
-* **CSS3** — Proprietăți personalizate (variabile CSS) definite pe `body` și referite exclusiv prin `var(--...)`
+* **HTML5** - Structură semantică pe 5 pagini interconectate
+* **CSS3** - Proprietăți personalizate (variabile CSS) definite pe `body` și referite exclusiv prin `var(--...)`
 
 ## Structura proiectului
 
@@ -63,11 +63,11 @@ Generată cu ajutorul [Adobe Color Wheel](https://color.adobe.com/create/color-w
 
 ### Analiza site-urilor similare (Pro & Contra)
 
-* **Ana Pan** (`https://www.anapan.ro`) — *Pro:* Categorii clare, gramaj/alergeni vizibili. *Contra:* Pagină principală aglomerată, încărcare lentă pe mobil.
-* **Cofetăria Nedelya** (`http://nedelya.ro/`) — *Pro:* Design curat, prezentare clară a torturilor și prețurilor. *Contra:* Filtre de căutare limitate, detalii despre alergeni mai puțin vizibile.
-* **Cofetăria Armand** (`https://www.cofetariaarmand.ro`) — *Pro:* Formular comandă rapid, delimitare clară. *Contra:* Design ușor învechit, poze cu dimensiuni neuniforme.
-* **Cofetăria Alice** (`https://www.cofetariaalice.ro`) — *Pro:* Încărcare rapidă, info clare ridicare/livrare. *Contra:* Lipsă filtre alergeni, ierarhie text slabă.
-* **Mara Mura** (`https://www.maramura.ro`) — *Pro:* Identitate modernă, descrieri apetisante. *Contra:* Navigare mai greoaie, alergeni mai puțin vizibili.
+* **Ana Pan** (`https://www.anapan.ro`) - *Pro:* Categorii clare, gramaj/alergeni vizibili. *Contra:* Pagină principală aglomerată, încărcare lentă pe mobil.
+* **Cofetăria Nedelya** (`http://nedelya.ro/`) - *Pro:* Design curat, prezentare clară a torturilor și prețurilor. *Contra:* Filtre de căutare limitate, detalii despre alergeni mai puțin vizibile.
+* **Cofetăria Armand** (`https://www.cofetariaarmand.ro`) - *Pro:* Formular comandă rapid, delimitare clară. *Contra:* Design ușor învechit, poze cu dimensiuni neuniforme.
+* **Cofetăria Alice** (`https://www.cofetariaalice.ro`) - *Pro:* Încărcare rapidă, info clare ridicare/livrare. *Contra:* Lipsă filtre alergeni, ierarhie text slabă.
+* **Mara Mura** (`https://www.maramura.ro`) - *Pro:* Identitate modernă, descrieri apetisante. *Contra:* Navigare mai greoaie, alergeni mai puțin vizibili.
 
 
 ## Surse și atribuiri (Imagini & Asset-uri)
@@ -103,7 +103,7 @@ Toate fotografiile din site provin de pe **Wikimedia Commons** (licențe libere 
 | `prajitura-caramel.png` | Andy Li | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ASea_Salt_Caramel%2C_Banana_%26_Pecan_Cake_-_GAIL's_2025-06-11.jpg) |
 
 ### Alte resurse & asset-uri
-* **Fonturi:** `Nunito` și `Playfair Display` — [Google Fonts](https://fonts.google.com/) (SIL Open Font License)
+* **Fonturi:** `Nunito` și `Playfair Display` - [Google Fonts](https://fonts.google.com/) (SIL Open Font License)
 * **Iconuri:** [Font Awesome Free 6.3.0](https://fontawesome.com/) (CC BY 4.0 / SIL OFL / MIT)
 * **Framework CSS/JS:** [Bootstrap 5](https://getbootstrap.com/) (MIT License)
 * **Videoclipuri YouTube (`<iframe>` în `index.ejs`):**
