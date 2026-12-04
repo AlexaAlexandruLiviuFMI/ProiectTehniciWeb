@@ -8,7 +8,12 @@
                     <source media="(max-width: 1199px)" srcset="<%- imag.fisier_mediu %>">
                     <img src="<%- imag.fisier %>" alt="<%- imag.alt || imag.nume %>" title="<%- imag.descriere %>">
                 </picture>
-                <figcaption><%- imag.descriere %></figcaption>
+                <figcaption>
+                    <%- imag.descriere %>
+                    <% if (imag.sursa) { %>
+                        <br><small class="text-muted">Sursă: <a href="<%- imag.sursa %>" target="_blank" rel="noopener noreferrer"><%- imag.autor || "Wikimedia Commons" %></a> (<%- imag.licenta || "CC0" %>)</small>
+                    <% } %>
+                </figcaption>
             </figure>
         <% } %>
     </div>
