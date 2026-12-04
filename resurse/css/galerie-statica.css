@@ -1,4 +1,4 @@
-/* Galerie statică — Dulce de Poveste (Etapa 5, Punctul 1)
+/* Galerie statică - Dulce de Poveste (Etapa 5, Punctul 1)
    Grid Nx3 pe ecran mare, zig-zag 2-1-2-1 pe ecran mediu, 1 coloană pe ecran mic,
    indexare A, B, C cu CSS counter și tranziție rotație 360deg + scale(1.5) + border-radius. */
 

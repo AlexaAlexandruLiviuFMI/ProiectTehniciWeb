@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title>Înregistrare - Dulce de Poveste</title>
+    <meta name="keywords" content="înregistrare, cont nou, cofetărie artizanală, Dulce de Poveste">
+    <meta name="description" content="Creează un cont nou pe site-ul cofetăriei artizanale Dulce de Poveste.">
+    <%- include("../fragmente/head") %>
+    <script src="/resurse/js/inregistrare.js" defer></script>
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <section style="grid-column: 1 / -1;">
+            <h2>Înregistrare utilizator</h2>
+
+            <% if (locals.eroare) { %>
+                <div class="alert alert-danger" role="alert"><%- locals.eroare %></div>
+            <% } %>
+            <% if (locals.mesajSucces) { %>
+                <div class="alert alert-success" role="alert"><%- locals.mesajSucces %></div>
+            <% } %>
+            <div id="eroare-inregistrare-client" class="alert alert-danger" role="alert" style="display: none;"></div>
+
+            <% if (!locals.mesajSucces) { %>
+            <form id="form-inregistrare" method="post" action="/inregistrare" enctype="multipart/form-data" class="row g-3" novalidate>
+                <div class="col-md-6">
+                    <label for="inp-nume-reg" class="form-label">Nume *:</label>
+                    <input type="text" id="inp-nume-reg" name="nume" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-prenume-reg" class="form-label">Prenume *:</label>
+                    <input type="text" id="inp-prenume-reg" name="prenume" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-username-reg" class="form-label">Username *:</label>
+                    <input type="text" id="inp-username-reg" name="username" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-email-reg" class="form-label">E-mail *:</label>
+                    <input type="email" id="inp-email-reg" name="email" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-parola-reg" class="form-label">Parolă *:</label>
+                    <input type="password" id="inp-parola-reg" name="parola" class="form-control" required>
+                    <small class="text-muted">Minim o literă mare, o literă mică, 2 cifre și caracterul punct (.).</small>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-rparola-reg" class="form-label">Reintroducere parolă *:</label>
+                    <input type="password" id="inp-rparola-reg" name="rparola" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="inp-data-reg" class="form-label">Data nașterii:</label>
+                    <input type="date" id="inp-data-reg" name="data_nasterii" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label for="inp-culoare-reg" class="form-label">Culoare chat:</label>
+                    <input type="color" id="inp-culoare-reg" name="culoare_chat" class="form-control form-control-color" value="#000000">
+                </div>
+                <div class="col-md-4">
+                    <label for="inp-poza-reg" class="form-label">Fotografie (opțional):</label>
+                    <input type="file" id="inp-poza-reg" name="fotografie" class="form-control" accept="image/*">
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input type="checkbox" id="inp-vedere-reg" name="problema_vedere" class="form-check-input">
+                        <label for="inp-vedere-reg" class="form-check-label">Am probleme de vedere (font dublu)</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Înregistrează-te</button>
+                </div>
+            </form>
+            <% } %>
+        </section>
+    </main>
+    <%- include("../fragmente/footer") %>
+</body>
+</html>
