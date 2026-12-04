@@ -45,6 +45,9 @@
                         <li><a href="/contact">Contact</a></li>
                     </ul>
                 </li>
+                <% if (!locals.utilizator) { %>
+                <li><a href="/inregistrare"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span class="text-optiune">Înregistrare</span></a></li>
+                <% } %>
             </ul>
         </nav>
     </header>

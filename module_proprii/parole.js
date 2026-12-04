@@ -23,6 +23,21 @@ function genereazaToken(n) {
     return token;
 }
 
+/**
+ * Generează un token aleator de lungime n format doar din consoane mari (A-Z fără vocale).
+ * @param {number} n Lungimea tokenului
+ * @returns {string}
+ */
+function genereazaTokenConsoaneMari(n) {
+    const consoane = "BCDFGHJKLMNPQRSTVWXYZ";
+    let token = "";
+    for (let i = 0; i < n; i++) {
+        token += consoane[Math.floor(Math.random() * consoane.length)];
+    }
+    return token;
+}
+
 module.exports = {
-    genereazaToken
+    genereazaToken,
+    genereazaTokenConsoaneMari
 };

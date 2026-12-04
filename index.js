@@ -7,6 +7,7 @@ const session = require("express-session");
 const formidable = require("formidable");
 const AccesBD = require("./module_proprii/accesbd.js");
 const { Utilizator } = require("./module_proprii/utilizator.js");
+const parole = require("./module_proprii/parole.js");
 const Drepturi = require("./module_proprii/drepturi.js");
 
 const app = express();
@@ -487,6 +488,155 @@ app.get("/produs/:id", async function (req, res) {
     } catch (err) {
         console.error("Eroare la /produs/:id:", err.message);
         afisareEroare(res);
+    }
+});
+
+app.get("/inregistrare", function (req, res) {
+    res.render("pagini/inregistrare");
+});
+
+app.post("/inregistrare", function (req, res) {
+    const form = new formidable.IncomingForm({
+        uploadDir: folderPozeUtilizatori,
+        keepExtensions: true,
+        allowEmptyFiles: true,
+        minFileSize: 0
+    });
+
+    form.parse(req, async function (err, fields, files) {
+        if (err) {
+            res.render("pagini/inregistrare", { eroare: "Eroare la procesarea formularului: " + err.message });
+            return;
+        }
+
+        const val = (k) => (Array.isArray(fields[k]) ? fields[k][0] : fields[k]) || "";
+        const nume = val("nume").trim();
+        const prenume = val("prenume").trim();
+        const username = val("username").trim();
+        const parola = val("parola");
+        const email = val("email").trim();
+        const dataNasterii = val("data_nasterii").trim();
+        const culoareChat = val("culoare_chat").trim() || "black";
+        const problemaVedere = Boolean(val("problema_vedere"));
+
+        const fisierPoza = Array.isArray(files.fotografie) ? files.fotografie[0] : files.fotografie;
+        const caleTemporaraPoza = fisierPoza && fisierPoza.size > 0 ? fisierPoza.filepath : null;
+        const stergePozaTemp = () => {
+            if (caleTemporaraPoza && fs.existsSync(caleTemporaraPoza)) {
+                fs.unlinkSync(caleTemporaraPoza);
+            }
+        };
+
+        const erori = [];
+        const regexParola = /(?=.*[A-Z])(?=.*[a-z])(?=(?:.*\d){2,})(?=.*\.)/;
+        const regexNume = /^[A-ZĂÂÎȘȚ][a-zăâîșț]+(-[A-ZĂÂÎȘȚ][a-zăâîșț]+)*$/;
+        const regexEmail = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+        if (!nume || !prenume || !username || !parola || !email) {
+            erori.push("Toate câmpurile obligatorii trebuie completate.");
+        }
+        if (parola && !regexParola.test(parola)) {
+            erori.push("Parola trebuie să conțină minim o literă mare, o literă mică, 2 cifre și caracterul punct (.).");
+        }
+        if (nume && !regexNume.test(nume)) {
+            erori.push("Numele trebuie să înceapă cu literă mare și să conțină doar litere.");
+        }
+        if (prenume && !regexNume.test(prenume)) {
+            erori.push("Prenumele trebuie să înceapă cu literă mare și să conțină doar litere.");
+        }
+        if (email && !regexEmail.test(email)) {
+            erori.push("Adresa de e-mail este invalidă.");
+        }
+        if (dataNasterii && new Date(dataNasterii) > new Date()) {
+            erori.push("Data nașterii nu poate fi în viitor.");
+        }
+
+        const existent = await Utilizator.getUtilizDupaUsernameAsync(username);
+        if (existent) {
+            erori.push(`Username-ul "${username}" există deja.`);
+        }
+
+        if (erori.length > 0) {
+            stergePozaTemp();
+            res.render("pagini/inregistrare", { eroare: erori.join("<br>") });
+            return;
+        }
+
+        let calePozaBD = null;
+        if (caleTemporaraPoza) {
+            const folderUser = path.join(folderPozeUtilizatori, username);
+            if (!fs.existsSync(folderUser)) {
+                fs.mkdirSync(folderUser, { recursive: true });
+            }
+            const ext = path.extname(fisierPoza.originalFilename || ".png") || ".png";
+            const caleFinala = path.join(folderUser, "poza" + ext);
+            fs.renameSync(caleTemporaraPoza, caleFinala);
+            calePozaBD = `/fisiere_uploadate/poze_utilizatori/${username}/poza${ext}`;
+        }
+
+        const acum = new Date();
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const token1 = `${acum.getFullYear()}${pad2(acum.getMonth() + 1)}${pad2(acum.getDate())}${pad2(acum.getHours())}${pad2(acum.getMinutes())}${pad2(acum.getSeconds())}`;
+        const token2 = parole.genereazaTokenConsoaneMari(80);
+        const codComplet = `${token1}/${token2}`;
+
+        const utilizNou = new Utilizator({
+            username,
+            nume,
+            prenume,
+            email,
+            parola,
+            data_nasterii: dataNasterii || null,
+            culoare_chat: culoareChat,
+            rol: "comun",
+            problema_vedere: problemaVedere,
+            fotografie: calePozaBD,
+            cod: codComplet,
+            confirmat_mail: false
+        });
+
+        try {
+            await utilizNou.salvareUtilizator();
+            const dataText = new Date(utilizNou.data_inregistrare || acum).toLocaleString("ro-RO");
+            const linkConfirmare = `http://${req.headers.host}/confirmare_mail/${token1}/${encodeURIComponent(username)}/${token2}`;
+            const mesajText = `Pe Dulce de Poveste ai username-ul ${username}, începând de azi, ${dataText}. Confirmă contul la: ${linkConfirmare}`;
+            const mesajHtml = `<p>Pe Dulce de Poveste ai username-ul <b>${username}</b>, începând de azi, <u style="color: purple;">${dataText}</u>.</p><p><a href="${linkConfirmare}">Click aici pentru confirmarea contului</a></p>`;
+
+            console.log("Link confirmare mail (pentru testare):", linkConfirmare);
+            try {
+                await utilizNou.trimiteMail("Mesaj înregistrare", mesajText, mesajHtml);
+            } catch (mailErr) {
+                console.warn("Mail-ul nu a putut fi trimis (SMTP neconfigurat):", mailErr.message);
+            }
+
+            res.render("pagini/inregistrare", {
+                mesajSucces: `Contul <b>${username}</b> a fost creat! Verifică e-mailul pentru linkul de confirmare (afișat și în consola serverului pentru testare).`
+            });
+        } catch (saveErr) {
+            stergePozaTemp();
+            res.render("pagini/inregistrare", { eroare: "Eroare la salvarea utilizatorului: " + saveErr.message });
+        }
+    });
+});
+
+app.get("/confirmare_mail/:token1/:username/:token2", async function (req, res) {
+    try {
+        const { token1, username, token2 } = req.params;
+        const utiliz = await Utilizator.getUtilizDupaUsernameAsync(username);
+        if (!utiliz) {
+            afisareEroare(res, 404, "Confirmare eșuată", "Utilizatorul nu a fost găsit.");
+            return;
+        }
+        if (utiliz.cod !== `${token1}/${token2}`) {
+            afisareEroare(res, 400, "Token invalid", "Linkul de confirmare este invalid sau falsificat. Contul nu a fost confirmat.");
+            return;
+        }
+        await utiliz.modifica({ confirmat_mail: true });
+        res.render("pagini/inregistrare", {
+            mesajSucces: `Adresa de e-mail pentru <b>${username}</b> a fost confirmată cu succes! Acum te poți loga.`
+        });
+    } catch (err) {
+        afisareEroare(res, 500, "Eroare la confirmare", err.message);
     }
 });
 

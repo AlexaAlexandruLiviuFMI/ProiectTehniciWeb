@@ -90,7 +90,7 @@ class Utilizator {
         }
 
         const parolaCriptata = Utilizator.criptareParola(this.parola);
-        const token = parole.genereazaToken(64);
+        const token = this.cod || parole.genereazaToken(64);
         this.cod = token;
 
         await new Promise((resolve, reject) => {
@@ -102,8 +102,8 @@ class Utilizator {
                     prenume: this.prenume,
                     email: this.email,
                     parola: parolaCriptata,
-                    data_nasterii: this.data_nasterii,
-                    culoare_chat: this.culoare_chat,
+                    data_nasterii: this.data_nasterii || null,
+                    culoare_chat: this.culoare_chat || "black",
                     rol: this.rol.cod,
                     problema_vedere: this.problema_vedere,
                     fotografie: this.fotografie,
@@ -114,7 +114,10 @@ class Utilizator {
                 if (err) {
                     reject(err);
                 } else {
-                    if (rez.rows[0]) this.id = rez.rows[0].id;
+                    if (rez.rows[0]) {
+                        this.id = rez.rows[0].id;
+                        this.data_inregistrare = rez.rows[0].data_inregistrare;
+                    }
                     resolve(rez);
                 }
             });
