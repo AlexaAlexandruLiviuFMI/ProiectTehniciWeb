@@ -497,6 +497,32 @@ app.get("/produs/:id", async function (req, res) {
     }
 });
 
+const regexParola = /(?=.*[A-Z])(?=.*[a-z])(?=(?:.*\d){2,})(?=.*\.)/;
+const regexNume = /^[A-ZĂÂÎȘȚ][a-zăâîșț]+(-[A-ZĂÂÎȘȚ][a-zăâîșț]+)*$/;
+const regexEmail = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+/**
+ * Validează câmpurile comune de profil/înregistrare și returnează lista de erori.
+ * @param {Object} date
+ * @returns {string[]}
+ */
+function valideazaDateUtilizator({ nume, prenume, email, dataNasterii }) {
+    const erori = [];
+    if (nume && !regexNume.test(nume)) {
+        erori.push("Numele trebuie să înceapă cu literă mare și să conțină doar litere.");
+    }
+    if (prenume && !regexNume.test(prenume)) {
+        erori.push("Prenumele trebuie să înceapă cu literă mare și să conțină doar litere.");
+    }
+    if (email && !regexEmail.test(email)) {
+        erori.push("Adresa de e-mail este invalidă.");
+    }
+    if (dataNasterii && new Date(dataNasterii) > new Date()) {
+        erori.push("Data nașterii nu poate fi în viitor.");
+    }
+    return erori;
+}
+
 app.get("/inregistrare", function (req, res) {
     res.render("pagini/inregistrare");
 });
@@ -533,28 +559,13 @@ app.post("/inregistrare", function (req, res) {
             }
         };
 
-        const erori = [];
-        const regexParola = /(?=.*[A-Z])(?=.*[a-z])(?=(?:.*\d){2,})(?=.*\.)/;
-        const regexNume = /^[A-ZĂÂÎȘȚ][a-zăâîșț]+(-[A-ZĂÂÎȘȚ][a-zăâîșț]+)*$/;
-        const regexEmail = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+        const erori = valideazaDateUtilizator({ nume, prenume, email, dataNasterii });
 
         if (!nume || !prenume || !username || !parola || !email) {
-            erori.push("Toate câmpurile obligatorii trebuie completate.");
+            erori.unshift("Toate câmpurile obligatorii trebuie completate.");
         }
         if (parola && !regexParola.test(parola)) {
             erori.push("Parola trebuie să conțină minim o literă mare, o literă mică, 2 cifre și caracterul punct (.).");
-        }
-        if (nume && !regexNume.test(nume)) {
-            erori.push("Numele trebuie să înceapă cu literă mare și să conțină doar litere.");
-        }
-        if (prenume && !regexNume.test(prenume)) {
-            erori.push("Prenumele trebuie să înceapă cu literă mare și să conțină doar litere.");
-        }
-        if (email && !regexEmail.test(email)) {
-            erori.push("Adresa de e-mail este invalidă.");
-        }
-        if (dataNasterii && new Date(dataNasterii) > new Date()) {
-            erori.push("Data nașterii nu poate fi în viitor.");
         }
 
         const existent = await Utilizator.getUtilizDupaUsernameAsync(username);
@@ -693,6 +704,170 @@ app.post("/login", async function (req, res) {
 app.get("/logout", function (req, res) {
     req.session.destroy(function () {
         res.redirect("/");
+    });
+});
+
+app.get("/profil", async function (req, res) {
+    if (!req.session.utilizator) {
+        afisareEroare(res, 403, "Acces restricționat", "Trebuie să fii autentificat pentru a accesa pagina de profil.");
+        return;
+    }
+    try {
+        const utiliz = await Utilizator.getUtilizDupaUsernameAsync(req.session.utilizator.username);
+        if (!utiliz) {
+            afisareEroare(res, 404, "Utilizator inexistent", "Contul nu a fost găsit în baza de date.");
+            return;
+        }
+        res.render("pagini/profil", { utiliz });
+    } catch (err) {
+        console.error("Eroare la GET /profil:", err.message);
+        afisareEroare(res, 500, "Eroare profil", err.message);
+    }
+});
+
+app.post("/profil", function (req, res) {
+    const form = new formidable.IncomingForm({
+        uploadDir: folderPozeUtilizatori,
+        keepExtensions: true,
+        allowEmptyFiles: true,
+        minFileSize: 0
+    });
+
+    form.parse(req, async function (err, fields, files) {
+        const fisierPoza = Array.isArray(files.fotografie) ? files.fotografie[0] : files.fotografie;
+        const caleTemporaraPoza = fisierPoza && fisierPoza.size > 0 ? fisierPoza.filepath : null;
+        const stergePozaTemp = () => {
+            if (caleTemporaraPoza && fs.existsSync(caleTemporaraPoza)) {
+                fs.unlinkSync(caleTemporaraPoza);
+            }
+        };
+
+        if (!req.session.utilizator) {
+            stergePozaTemp();
+            afisareEroare(res, 403, "Acces restricționat", "Trebuie să fii autentificat pentru a modifica profilul.");
+            return;
+        }
+
+        if (err) {
+            stergePozaTemp();
+            res.render("pagini/profil", {
+                utiliz: res.locals.utilizator,
+                eroare: "Eroare la procesarea formularului: " + err.message
+            });
+            return;
+        }
+
+        try {
+            const utiliz = await Utilizator.getUtilizDupaUsernameAsync(req.session.utilizator.username);
+            if (!utiliz) {
+                stergePozaTemp();
+                afisareEroare(res, 404, "Utilizator inexistent", "Contul nu a fost găsit.");
+                return;
+            }
+
+            const val = (k) => (Array.isArray(fields[k]) ? fields[k][0] : fields[k]) || "";
+            const nume = val("nume").trim();
+            const prenume = val("prenume").trim();
+            const email = val("email").trim();
+            const dataNasterii = val("data_nasterii").trim();
+            const culoareChat = val("culoare_chat").trim() || "black";
+            const problemaVedere = Boolean(val("problema_vedere"));
+            const parolaCurenta = val("parola");
+            const parolaNoua = val("parola_noua");
+            const rparolaNoua = val("rparola_noua");
+
+            const erori = valideazaDateUtilizator({ nume, prenume, email, dataNasterii });
+
+            if (!parolaCurenta || Utilizator.criptareParola(parolaCurenta) !== utiliz.parola) {
+                erori.unshift("Parola curentă este incorectă sau lipsește. Pentru orice modificare trebuie să introduci parola corectă.");
+            }
+            if (!nume || !prenume || !email) {
+                erori.push("Numele, prenumele și adresa de e-mail sunt obligatorii.");
+            }
+            if (parolaNoua || rparolaNoua) {
+                if (parolaNoua !== rparolaNoua) {
+                    erori.push("Parola nouă și confirmarea parolei noi nu coincid.");
+                }
+                if (parolaNoua && !regexParola.test(parolaNoua)) {
+                    erori.push("Parola nouă trebuie să conțină minim o literă mare, o literă mică, 2 cifre și caracterul punct (.).");
+                }
+            }
+
+            if (erori.length > 0) {
+                stergePozaTemp();
+                res.render("pagini/profil", { utiliz, eroare: erori.join("<br>") });
+                return;
+            }
+
+            const dateNoi = {
+                nume,
+                prenume,
+                email,
+                data_nasterii: dataNasterii || null,
+                culoare_chat: culoareChat,
+                problema_vedere: problemaVedere
+            };
+
+            if (parolaNoua) {
+                dateNoi.parola = parolaNoua;
+            }
+
+            if (caleTemporaraPoza) {
+                const folderUser = path.join(folderPozeUtilizatori, utiliz.username);
+                if (!fs.existsSync(folderUser)) {
+                    fs.mkdirSync(folderUser, { recursive: true });
+                }
+                if (utiliz.fotografie) {
+                    const caleVeche = path.join(__dirname, utiliz.fotografie.replace(/^\//, ""));
+                    if (fs.existsSync(caleVeche) && path.basename(caleVeche) !== "poza.png") {
+                        fs.unlinkSync(caleVeche);
+                    }
+                }
+                const caleFinala = path.join(folderUser, "poza.png");
+                try {
+                    await sharp(caleTemporaraPoza).png().toFile(caleFinala);
+                    fs.unlinkSync(caleTemporaraPoza);
+                } catch (_sharpErr) {
+                    fs.renameSync(caleTemporaraPoza, caleFinala);
+                }
+                dateNoi.fotografie = `/fisiere_uploadate/poze_utilizatori/${utiliz.username}/poza.png`;
+            }
+
+            await utiliz.modifica(dateNoi);
+
+            req.session.utilizator = {
+                ...req.session.utilizator,
+                nume: utiliz.nume,
+                prenume: utiliz.prenume,
+                email: utiliz.email,
+                data_nasterii: utiliz.data_nasterii,
+                culoare_chat: utiliz.culoare_chat,
+                problema_vedere: utiliz.problema_vedere,
+                fotografie: utiliz.fotografie
+            };
+            res.locals.utilizator = new Utilizator(req.session.utilizator);
+
+            const mesajText = `Salut ${utiliz.prenume} ${utiliz.nume},\nDatele profilului tău pe Dulce de Poveste au fost actualizate:\n- Username: ${utiliz.username}\n- Nume: ${utiliz.nume} ${utiliz.prenume}\n- E-mail: ${utiliz.email}\n- Culoare chat: ${utiliz.culoare_chat}\n- Problemă vedere: ${utiliz.problema_vedere ? "Da" : "Nu"}`;
+            const mesajHtml = `<p>Salut <b>${utiliz.prenume} ${utiliz.nume}</b>,</p><p>Datele profilului tău pe <b>Dulce de Poveste</b> au fost actualizate:</p><ul><li>Username: <b>${utiliz.username}</b></li><li>Nume complet: ${utiliz.nume} ${utiliz.prenume}</li><li>E-mail: ${utiliz.email}</li><li>Culoare chat: ${utiliz.culoare_chat}</li><li>Problemă vedere: ${utiliz.problema_vedere ? "Da" : "Nu"}</li></ul>`;
+
+            try {
+                await utiliz.trimiteMail("Actualizare profil - Dulce de Poveste", mesajText, mesajHtml);
+            } catch (mailErr) {
+                console.warn("Nu s-a putut trimite mailul de actualizare profil:", mailErr.message);
+            }
+
+            res.render("pagini/profil", {
+                utiliz,
+                mesajSucces: "Datele profilului au fost actualizate cu succes! Un e-mail cu noile date a fost trimis la adresa ta."
+            });
+        } catch (errProc) {
+            stergePozaTemp();
+            console.error("Eroare la POST /profil:", errProc.message);
+            res.render("pagini/profil", {
+                utiliz: res.locals.utilizator,
+                eroare: "Eroare la actualizarea profilului: " + errProc.message
+            });
+        }
     });
 });
 
