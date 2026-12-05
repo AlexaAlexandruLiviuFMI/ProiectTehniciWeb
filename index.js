@@ -420,6 +420,8 @@ app.use("/resurse", express.static(path.join(__dirname, "resurse")));
 app.use("/fisiere_uploadate", express.static(path.join(__dirname, "fisiere_uploadate")));
 app.use("/dist", express.static(path.join(__dirname, "node_modules", "bootstrap", "dist")));
 
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 app.use(session({
     secret: "dulce_de_poveste_sesiune_2026",
     resave: true,
@@ -428,8 +430,12 @@ app.use(session({
 
 app.use(function (req, res, next) {
     res.locals.optiuniMeniu = obGlobal.optiuniMeniu;
-    res.locals.utilizator = req.session.utilizator || null;
+    res.locals.utilizator = req.session.utilizator ? new Utilizator(req.session.utilizator) : null;
     res.locals.Drepturi = Drepturi;
+    res.locals.eroareLogin = req.session.eroareLogin || null;
+    if (req.session.eroareLogin) {
+        delete req.session.eroareLogin;
+    }
     next();
 });
 
@@ -638,6 +644,56 @@ app.get("/confirmare_mail/:token1/:username/:token2", async function (req, res) 
     } catch (err) {
         afisareEroare(res, 500, "Eroare la confirmare", err.message);
     }
+});
+
+app.post("/login", async function (req, res) {
+    const referer = req.get("Referer") || "/";
+    try {
+        const username = (req.body.username || "").trim();
+        const parola = req.body.parola || "";
+
+        if (!username || !parola) {
+            req.session.eroareLogin = "Te rugăm să completezi username-ul și parola.";
+            return res.redirect(referer);
+        }
+
+        const utiliz = await Utilizator.getUtilizDupaUsernameAsync(username);
+        if (!utiliz || Utilizator.criptareParola(parola) !== utiliz.parola) {
+            req.session.eroareLogin = "Username sau parolă incorectă.";
+            return res.redirect(referer);
+        }
+
+        if (!utiliz.confirmat_mail) {
+            req.session.eroareLogin = "Contul nu a fost confirmat încă. Te rugăm să accesezi linkul de confirmare primit pe e-mail.";
+            return res.redirect(referer);
+        }
+
+        req.session.utilizator = {
+            id: utiliz.id,
+            username: utiliz.username,
+            nume: utiliz.nume,
+            prenume: utiliz.prenume,
+            email: utiliz.email,
+            data_nasterii: utiliz.data_nasterii,
+            data_inregistrare: utiliz.data_inregistrare,
+            culoare_chat: utiliz.culoare_chat,
+            rol: utiliz.rol.cod,
+            problema_vedere: utiliz.problema_vedere,
+            fotografie: utiliz.fotografie,
+            confirmat_mail: utiliz.confirmat_mail
+        };
+        res.redirect(referer);
+    } catch (err) {
+        console.error("Eroare la /login:", err.message);
+        req.session.eroareLogin = "Eroare la autentificare.";
+        res.redirect(referer);
+    }
+});
+
+app.get("/logout", function (req, res) {
+    req.session.destroy(function () {
+        res.redirect("/");
+    });
 });
 
 // Bonus 405: metodă HTTP nepermisă (non-GET/HEAD) pe rutele de pagină

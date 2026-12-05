@@ -32,3 +32,8 @@
     <script src="/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="/resurse/js/tema.js" defer></script>
     <script src="/resurse/js/cookies.js" defer></script>
+    <% if (locals.utilizator && locals.utilizator.problema_vedere) { %>
+    <style>
+        main { font-size: 2em; }
+    </style>
+    <% } %>
