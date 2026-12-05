@@ -428,7 +428,7 @@ app.use(session({
     saveUninitialized: false
 }));
 
-app.use(function (req, res, next) {
+app.use(async function (req, res, next) {
     res.locals.optiuniMeniu = obGlobal.optiuniMeniu;
     res.locals.utilizator = req.session.utilizator ? new Utilizator(req.session.utilizator) : null;
     res.locals.Drepturi = Drepturi;
@@ -436,6 +436,19 @@ app.use(function (req, res, next) {
     if (req.session.eroareLogin) {
         delete req.session.eroareLogin;
     }
+
+    if (req.method === "GET" && req.path !== "/favicon.ico") {
+        try {
+            const userId = req.session.utilizator ? req.session.utilizator.id : null;
+            await client.query(
+                "INSERT INTO accesari (ip, user_id, pagina) VALUES ($1, $2, $3)",
+                [req.ip, userId, req.originalUrl]
+            );
+        } catch (err) {
+            console.error("Eroare la salvarea accesării:", err.message);
+        }
+    }
+
     next();
 });
 
@@ -446,7 +459,21 @@ app.get("/favicon.ico", function (req, res) {
 app.get(["/", "/index", "/home"], async function (req, res) {
     const galerie = await obtineImaginiGalerie();
     const galerieAnimata = obtineGalerieAnimata();
-    res.render("pagini/index", { ip: req.ip, galerie, galerieAnimata });
+    let utilizatoriOnline = [];
+    try {
+        const rezOnline = await client.query(`
+            SELECT u.username, u.prenume, u.nume, MAX(a.data_accesare) AS ultima_accesare
+            FROM accesari a
+            JOIN utilizatori u ON u.id = a.user_id
+            WHERE a.data_accesare >= NOW() - INTERVAL '330 seconds'
+            GROUP BY u.id, u.username, u.prenume, u.nume
+            ORDER BY ultima_accesare DESC
+        `);
+        utilizatoriOnline = rezOnline.rows;
+    } catch (err) {
+        console.error("Eroare la interogarea utilizatorilor online:", err.message);
+    }
+    res.render("pagini/index", { ip: req.ip, galerie, galerieAnimata, utilizatoriOnline });
 });
 
 app.get("/galerie", async function (req, res) {
@@ -1104,6 +1131,15 @@ app.get("/*pagina", function (req, res) {
         }
     });
 });
+
+async function curataAccesariVechi() {
+    try {
+        await client.query("DELETE FROM accesari WHERE data_accesare < NOW() - INTERVAL '1 day'");
+    } catch (err) {
+        console.error("Eroare la curățarea accesărilor vechi:", err.message);
+    }
+}
+setInterval(curataAccesariVechi, 60 * 60 * 1000);
 
 app.listen(PORT, function () {
     console.log(`Serverul Dulce de Poveste ascultă pe http://localhost:${PORT}`);
