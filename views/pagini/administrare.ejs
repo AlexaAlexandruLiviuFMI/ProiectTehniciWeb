@@ -90,8 +90,7 @@
                     <thead class="table-dark">
                         <tr>
                             <th>ID</th>
-                            <th>Produs (editare)</th>
-                            <th>Ștergere</th>
+                            <th>Produs</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -99,7 +98,7 @@
                         <tr>
                             <td><%- p.id %></td>
                             <td>
-                                <form method="post" action="/administrare/modifica" class="row g-2 align-items-end">
+                                <form method="post" action="/administrare/modifica" class="row g-2 align-items-start">
                                     <input type="hidden" name="id" value="<%- p.id %>">
                                     <div class="col-md-3">
                                         <label class="form-label small mb-0">Nume</label>
@@ -139,31 +138,26 @@
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label small mb-0">Imagine</label>
-                                        <input type="text" name="imagine" class="form-control form-control-sm" value="<%- p.imagine %>" required>
+                                        <textarea name="imagine" rows="1" class="form-control form-control-sm auto-resize" style="resize: none; overflow: hidden;" required><%- p.imagine %></textarea>
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label small mb-0">Ingrediente</label>
-                                        <input type="text" name="ingrediente" class="form-control form-control-sm" value="<%- p.ingrediente %>" required>
+                                        <textarea name="ingrediente" rows="1" class="form-control form-control-sm auto-resize" style="resize: none; overflow: hidden;" required><%- p.ingrediente %></textarea>
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label small mb-0">Descriere</label>
-                                        <input type="text" name="descriere" class="form-control form-control-sm" value="<%- p.descriere %>" required>
+                                        <textarea name="descriere" rows="1" class="form-control form-control-sm auto-resize" style="resize: none; overflow: hidden;" required><%- p.descriere %></textarea>
                                     </div>
-                                    <div class="col-md-1">
-                                        <div class="form-check">
-                                            <input type="checkbox" name="fara_gluten" class="form-check-input" <%= p.fara_gluten ? "checked" : "" %>>
-                                            <label class="form-check-label small">Fără gluten</label>
+                                    <div class="col-md-2 align-self-end">
+                                        <div class="form-check mb-2">
+                                            <input type="checkbox" id="gluten-<%- p.id %>" name="fara_gluten" class="form-check-input" <%= p.fara_gluten ? "checked" : "" %>>
+                                            <label for="gluten-<%- p.id %>" class="form-check-label small">Fără gluten</label>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-sm btn-primary flex-fill">Salvează</button>
+                                            <button type="submit" formaction="/administrare/sterge" formnovalidate onclick="return confirm('Sigur ștergi acest produs?');" class="btn btn-sm btn-danger flex-fill">Șterge</button>
                                         </div>
                                     </div>
-                                    <div class="col-md-1">
-                                        <button type="submit" class="btn btn-sm btn-primary w-100">Salvează</button>
-                                    </div>
-                                </form>
-                            </td>
-                            <td>
-                                <form method="post" action="/administrare/sterge" onsubmit="return confirm('Sigur ștergi acest produs?');">
-                                    <input type="hidden" name="id" value="<%- p.id %>">
-                                    <button type="submit" class="btn btn-sm btn-danger">Șterge</button>
                                 </form>
                             </td>
                         </tr>
@@ -174,5 +168,38 @@
         </section>
     </main>
     <%- include("../fragmente/footer") %>
+    <script>
+        (function () {
+            function autoResize(el) {
+                el.style.height = "auto";
+                el.style.height = el.scrollHeight + "px";
+            }
+
+            function resetHeight(el) {
+                el.style.height = "";
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                const textareas = document.querySelectorAll("textarea.auto-resize");
+                textareas.forEach(function (el) {
+                    el.addEventListener("focus", function () {
+                        autoResize(el);
+                    });
+                    el.addEventListener("input", function () {
+                        autoResize(el);
+                    });
+                    el.addEventListener("blur", function () {
+                        resetHeight(el);
+                    });
+                });
+            });
+
+            window.addEventListener("resize", function () {
+                if (document.activeElement && document.activeElement.classList.contains("auto-resize")) {
+                    autoResize(document.activeElement);
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
