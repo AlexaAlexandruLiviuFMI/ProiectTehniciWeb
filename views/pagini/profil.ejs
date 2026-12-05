@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title>Profil - Dulce de Poveste</title>
+    <meta name="keywords" content="profil utilizator, setări cont, Dulce de Poveste">
+    <meta name="description" content="Vizualizează și actualizează datele contului tău pe Dulce de Poveste.">
+    <%- include("../fragmente/head") %>
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <section style="grid-column: 1 / -1;">
+            <h2>Profilul meu</h2>
+
+            <% if (locals.eroare) { %>
+                <div class="alert alert-danger" role="alert"><%- locals.eroare %></div>
+            <% } %>
+            <% if (locals.mesajSucces) { %>
+                <div class="alert alert-success" role="alert"><%- locals.mesajSucces %></div>
+            <% } %>
+
+            <%
+                const u = locals.utiliz || locals.utilizator;
+                let dataNasteriiVal = "";
+                if (u && u.data_nasterii) {
+                    if (typeof u.data_nasterii === "string" && /^\d{4}-\d{2}-\d{2}$/.test(u.data_nasterii)) {
+                        dataNasteriiVal = u.data_nasterii;
+                    } else {
+                        const d = new Date(u.data_nasterii);
+                        if (!isNaN(d.getTime())) {
+                            const an = d.getFullYear();
+                            const luna = String(d.getMonth() + 1).padStart(2, "0");
+                            const zi = String(d.getDate()).padStart(2, "0");
+                            dataNasteriiVal = `${an}-${luna}-${zi}`;
+                        }
+                    }
+                }
+                const culoareVal = (u && u.culoare_chat && u.culoare_chat.startsWith("#")) ? u.culoare_chat : "#000000";
+            %>
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <img src="<%- (u && u.fotografie) || '/resurse/imagini/default-user.svg' %>" alt="Fotografie profil <%- u ? u.username : '' %>" class="avatar-mic rounded-circle border" style="width: 72px; height: 72px; max-width: 72px;">
+                <div>
+                    <p class="mb-0 fw-bold"><%- u ? `${u.prenume} ${u.nume}` : "" %></p>
+                    <small class="text-muted">Rol: <%- u && u.rol ? u.rol.cod : "comun" %></small>
+                </div>
+            </div>
+
+            <form id="form-profil" method="post" action="/profil" enctype="multipart/form-data" class="row g-3">
+                <div class="col-md-6">
+                    <label for="inp-username-prof" class="form-label">Username (nu poate fi modificat):</label>
+                    <input type="text" id="inp-username-prof" name="username" class="form-control" value="<%- u ? u.username : '' %>" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-email-prof" class="form-label">E-mail *:</label>
+                    <input type="email" id="inp-email-prof" name="email" class="form-control" value="<%- u ? u.email : '' %>" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-nume-prof" class="form-label">Nume *:</label>
+                    <input type="text" id="inp-nume-prof" name="nume" class="form-control" value="<%- u ? u.nume : '' %>" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-prenume-prof" class="form-label">Prenume *:</label>
+                    <input type="text" id="inp-prenume-prof" name="prenume" class="form-control" value="<%- u ? u.prenume : '' %>" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="inp-data-prof" class="form-label">Data nașterii:</label>
+                    <input type="date" id="inp-data-prof" name="data_nasterii" class="form-control" value="<%- dataNasteriiVal %>">
+                </div>
+                <div class="col-md-4">
+                    <label for="inp-culoare-prof" class="form-label">Culoare chat:</label>
+                    <input type="color" id="inp-culoare-prof" name="culoare_chat" class="form-control form-control-color" value="<%- culoareVal %>">
+                </div>
+                <div class="col-md-4">
+                    <label for="inp-poza-prof" class="form-label">Schimbă fotografia (salvată ca poza.png):</label>
+                    <input type="file" id="inp-poza-prof" name="fotografie" class="form-control" accept="image/*">
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input type="checkbox" id="inp-vedere-prof" name="problema_vedere" class="form-check-input" <%= (u && u.problema_vedere) ? "checked" : "" %>>
+                        <label for="inp-vedere-prof" class="form-check-label">Am probleme de vedere (font dublu)</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-parola-noua" class="form-label">Parolă nouă (opțional):</label>
+                    <input type="password" id="inp-parola-noua" name="parola_noua" class="form-control">
+                    <small class="text-muted">Minim o literă mare, o literă mică, 2 cifre și caracterul punct (.).</small>
+                </div>
+                <div class="col-md-6">
+                    <label for="inp-rparola-noua" class="form-label">Reintroducere parolă nouă:</label>
+                    <input type="password" id="inp-rparola-noua" name="rparola_noua" class="form-control">
+                </div>
+                <div class="col-12">
+                    <label for="inp-parola-curenta" class="form-label">Parola curentă * (obligatorie pentru orice modificare):</label>
+                    <input type="password" id="inp-parola-curenta" name="parola" class="form-control" required>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Salvează modificările</button>
+                </div>
+            </form>
+        </section>
+    </main>
+    <%- include("../fragmente/footer") %>
+</body>
+</html>

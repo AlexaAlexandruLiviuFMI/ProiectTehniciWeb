@@ -71,6 +71,15 @@ img {
     height: auto;
 }
 
+img.avatar-header,
+img.avatar-mic {
+    width: 32px;
+    height: 32px;
+    min-width: 0;
+    max-width: 32px;
+    object-fit: cover;
+}
+
 /* ===== Ecran mediu ===== */
 @media screen and (max-width: 1199px) {
     body {

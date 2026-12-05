@@ -10,7 +10,7 @@ const { RolFactory } = require("./roluri.js");
 class Utilizator {
     static tabel = "utilizatori";
     static parolaCriptare = "dulce_de_poveste_secret";
-    static emailServer = "test.tweb.node@gmail.com";
+    static emailServer = process.env.MAIL_USER || "test.tweb.node@gmail.com";
     static lungimeCod = 64;
     static numeDomeniu = "localhost:8080";
 
@@ -90,7 +90,7 @@ class Utilizator {
         }
 
         const parolaCriptata = Utilizator.criptareParola(this.parola);
-        const token = parole.genereazaToken(64);
+        const token = this.cod || parole.genereazaToken(64);
         this.cod = token;
 
         await new Promise((resolve, reject) => {
@@ -102,8 +102,8 @@ class Utilizator {
                     prenume: this.prenume,
                     email: this.email,
                     parola: parolaCriptata,
-                    data_nasterii: this.data_nasterii,
-                    culoare_chat: this.culoare_chat,
+                    data_nasterii: this.data_nasterii || null,
+                    culoare_chat: this.culoare_chat || "black",
                     rol: this.rol.cod,
                     problema_vedere: this.problema_vedere,
                     fotografie: this.fotografie,
@@ -114,7 +114,10 @@ class Utilizator {
                 if (err) {
                     reject(err);
                 } else {
-                    if (rez.rows[0]) this.id = rez.rows[0].id;
+                    if (rez.rows[0]) {
+                        this.id = rez.rows[0].id;
+                        this.data_inregistrare = rez.rows[0].data_inregistrare;
+                    }
                     resolve(rez);
                 }
             });
@@ -295,24 +298,47 @@ class Utilizator {
      * @returns {Promise<void>}
      */
     async trimiteMail(subiect, mesajText, mesajHtml, atasamente = []) {
-        const transp = nodemailer.createTransport({
-            service: "gmail",
-            secure: false,
-            auth: {
-                user: Utilizator.emailServer,
-                pass: process.env.MAIL_PASS || "parola_app_gmail"
-            },
-            tls: { rejectUnauthorized: false }
-        });
+        let transp;
+        let fromAddr = Utilizator.emailServer;
+        let folosesteEthereal = false;
 
-        await transp.sendMail({
-            from: Utilizator.emailServer,
+        if (process.env.MAIL_PASS) {
+            transp = nodemailer.createTransport({
+                service: "gmail",
+                secure: false,
+                auth: {
+                    user: Utilizator.emailServer,
+                    pass: process.env.MAIL_PASS
+                },
+                tls: { rejectUnauthorized: false }
+            });
+        } else {
+            folosesteEthereal = true;
+            const testAccount = Utilizator._etherealAccount || (Utilizator._etherealAccount = await nodemailer.createTestAccount());
+            fromAddr = testAccount.user;
+            transp = nodemailer.createTransport({
+                host: testAccount.smtp.host,
+                port: testAccount.smtp.port,
+                secure: testAccount.smtp.secure,
+                auth: {
+                    user: testAccount.user,
+                    pass: testAccount.pass
+                }
+            });
+        }
+
+        const info = await transp.sendMail({
+            from: fromAddr,
             to: this.email,
             subject: subiect,
             text: mesajText,
             html: mesajHtml,
             attachments: atasamente
         });
+
+        if (folosesteEthereal) {
+            console.log("Preview e-mail (Ethereal):", nodemailer.getTestMessageUrl(info));
+        }
     }
 }
 

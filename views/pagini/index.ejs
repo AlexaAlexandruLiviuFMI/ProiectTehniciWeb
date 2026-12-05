@@ -100,7 +100,15 @@
         </aside>
         <aside id="zona-5">
             <h2>Utilizatori online</h2>
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            <% if (locals.utilizatoriOnline && locals.utilizatoriOnline.length > 0) { %>
+                <ol reversed>
+                    <% for (const uOnline of locals.utilizatoriOnline) { %>
+                        <li><%- uOnline.username %>- <%- uOnline.prenume %><%- uOnline.nume %></li>
+                    <% } %>
+                </ol>
+            <% } else { %>
+                <p>Niciun utilizator autentificat activ în ultimele 5.5 minute.</p>
+            <% } %>
         </aside>
         <aside id="zona-6">
             <h2>Date utilizator și statistici</h2>

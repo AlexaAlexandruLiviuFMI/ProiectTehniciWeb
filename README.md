@@ -6,23 +6,38 @@ Proiect web pentru o cofetărie și patiserie artizanală (**Dulce de Poveste**)
 
 ## Tehnologii utilizate
 
-* **HTML5** - Structură semantică pe 5 pagini interconectate
-* **CSS3** - Proprietăți personalizate (variabile CSS) definite pe `body` și referite exclusiv prin `var(--...)`
+* **Backend:** Node.js, Express 5, EJS, `express-session`, `formidable`, `nodemailer`, `sharp`, `sass`
+* **Bază de date:** PostgreSQL (`pg`, modul propriu `AccesBD` Singleton)
+* **Frontend:** HTML5 semantic, CSS3 (variabile CSS, Grid, Flexbox, animații, stil printare), SCSS & Bootstrap 5, JavaScript ES6+
 
 ## Structura proiectului
 
 ```text
-dulce-de-poveste/
-├── index.html             # Acasă (Hero, produse recomandate, recenzii)
-├── produse.html           # Meniu / Produse (categorii, prețuri, gramaj, alergeni)
-├── comenzi.html           # Comenzi & Evenimente (torturi personalizate, Candy Bar)
-├── despre.html            # Despre noi (povestea brandului, galerie laborator)
-├── contact.html           # Contact (formular, adresă, program, hartă)
+ProiectTehniciWeb/
+├── index.js                         # Server Express, rute, sesiuni, compilare SCSS, accesări
+├── module_proprii/                  # AccesBD, Drepturi, Roluri, Utilizator, parole
 ├── resurse/
-│   └── css/
-│       └── schema-cromatica.css   # Stiluri și variabile cromatice definite pe <body>
+│   ├── css/                         # Fișiere CSS (schema cromatică, layout, design, efecte, print)
+│   ├── scss/                        # Fișiere SCSS (custom.scss, nav.scss, galerie-animata.scss)
+│   ├── js/                          # Scripturi client (produse.js, cookies.js, tema.js, inregistrare.js)
+│   ├── json/                        # Configurări JSON (erori.json, galerie.json)
+│   ├── sql/                         # Scripturi SQL (dulce_de_poveste.sql, utilizatori.sql)
+│   ├── imagini/                     # Imagini statice, galerie (mic/mediu), SVG-uri erori, avatar default
+│   ├── video/ & audio/ & documente/ # Resurse multimedia și meniu PDF
+│   └── ico/                         # Favicon-uri multi-platformă
+├── views/
+│   ├── fragmente/                   # head.ejs, header.ejs, footer.ejs, galerie-statica.ejs, galerie-animata.ejs
+│   └── pagini/                      # index, produse, produs, despre, galerie, inregistrare, profil,
+│                                    # utilizatori, administrare, stergere-cont, termeni, confidentialitate, eroare
 └── README.md
 ```
+
+## Funcționalități implementate (Etapele 0 - 8)
+
+* **Etapele 0 - 3:** Arhitectură informațională, HTML5 semantic, schemă cromatică cu variabile CSS, layout responsive (`grid-template-areas`), meniu SASS multi-nivel și stil de printare.
+* **Etapele 4 - 5:** Server Node.js + Express + EJS, pagini de eroare configurate din `erori.json` (400, 403, 404, 405, 414), compilare automată SCSS cu backup, galerie statică dependentă de oră și galerie animată.
+* **Etapele 6 - 7:** Bază de date PostgreSQL pentru produse (`prajituri`), pagini `/produse` și `/produs/:id`, filtrare/sortare/calculare JS, temă light/dark, banner cookie-uri și module OOP (`AccesBD`, `Drepturi`, `Roluri`, `Utilizator`).
+* **Etapa 8:** Înregistrare cu validări client/server și confirmare e-mail cu token, login/logout în header, opțiune font mărit (`problema_vedere`), profil editabil (`/profil`), panouri admin (`/utilizatori` cu `fetch` ștergere poză, `/administrare` CRUD produse), pagini `/termeni` și `/confidentialitate`, listă utilizatori online (`< 5.5` min) cu curățare orară și ștergere cont (`/stergere-cont`).
 
 ## Harta site-ului și arhitectura informației (Etapa 0)
 

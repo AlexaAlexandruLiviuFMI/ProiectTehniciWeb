@@ -1,13 +1,32 @@
     <header>
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h1><i class="fa-solid fa-cake-candles" aria-hidden="true"></i> Dulce de Poveste - Cofetărie Artizanală</h1>
-            <div class="form-check form-switch d-inline-flex align-items-center gap-2" id="container-tema">
-                <input class="form-check-input" type="checkbox" role="switch" id="schimba-tema" aria-label="Schimbă tema light/dark">
-                <label class="form-check-label" for="schimba-tema">
-                    <i id="icon-tema" class="fa-solid fa-sun" aria-hidden="true"></i>
-                </label>
+            <div class="d-flex align-items-center flex-wrap gap-3">
+                <% if (!locals.utilizator) { %>
+                    <form id="form-login" method="post" action="/login" class="d-flex align-items-center flex-wrap gap-2">
+                        <input type="text" name="username" class="form-control form-control-sm" style="width: auto;" placeholder="Username" required aria-label="Username">
+                        <input type="password" name="parola" class="form-control form-control-sm" style="width: auto;" placeholder="Parolă" required aria-label="Parolă">
+                        <button type="submit" class="btn btn-sm btn-primary">Autentificare</button>
+                    </form>
+                <% } else { %>
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="<%- locals.utilizator.fotografie || '/resurse/imagini/default-user.svg' %>" alt="Avatar <%- locals.utilizator.username %>" width="32" height="32" class="avatar-header rounded-circle border">
+                        <a href="/logout" class="btn btn-sm btn-outline-danger" title="logout">Ieșire <%- locals.utilizator.username %></a>
+                    </div>
+                <% } %>
+                <div class="form-check form-switch d-inline-flex align-items-center gap-2" id="container-tema">
+                    <input class="form-check-input" type="checkbox" role="switch" id="schimba-tema" aria-label="Schimbă tema light/dark">
+                    <label class="form-check-label" for="schimba-tema">
+                        <i id="icon-tema" class="fa-solid fa-sun" aria-hidden="true"></i>
+                    </label>
+                </div>
             </div>
         </div>
+        <% if (locals.eroareLogin) { %>
+            <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small" role="alert">
+                <%- locals.eroareLogin %>
+            </div>
+        <% } %>
         <nav>
             <label id="hamburger" for="ch-menu" aria-label="Deschide meniul">
                 <span class="bara-hamburger"></span>
@@ -43,8 +62,25 @@
                         <li><a href="/despre">Despre noi</a></li>
                         <li><a href="/galerie">Galerie</a></li>
                         <li><a href="/contact">Contact</a></li>
+                        <li><a href="/termeni">Termeni și condiții</a></li>
+                        <li><a href="/confidentialitate">Politică de confidențialitate</a></li>
                     </ul>
                 </li>
+                <% if (!locals.utilizator) { %>
+                <li><a href="/inregistrare"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span class="text-optiune">Înregistrare</span></a></li>
+                <% } else { %>
+                <li>
+                    <a href="/profil"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="text-optiune">Profil</span></a>
+                    <ul>
+                        <li><a href="/profil">Date profil</a></li>
+                        <li><a href="/stergere-cont">Ștergere cont</a></li>
+                    </ul>
+                </li>
+                <% if (locals.utilizator.rol && locals.utilizator.rol.cod === "admin") { %>
+                <li><a href="/utilizatori"><i class="fa-solid fa-users" aria-hidden="true"></i><span class="text-optiune">Utilizatori</span></a></li>
+                <li><a href="/administrare"><i class="fa-solid fa-toolbox" aria-hidden="true"></i><span class="text-optiune">Administrare</span></a></li>
+                <% } %>
+                <% } %>
             </ul>
         </nav>
     </header>

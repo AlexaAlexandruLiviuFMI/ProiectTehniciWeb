@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title>Politică de confidențialitate - Dulce de Poveste</title>
+    <meta name="keywords" content="politică de confidențialitate, date personale, cookie-uri, Dulce de Poveste">
+    <meta name="description" content="Politica de confidențialitate și prelucrarea datelor pe site-ul Dulce de Poveste.">
+    <%- include("../fragmente/head") %>
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <section style="grid-column: 1 / -1;">
+            <h2>Politică de confidențialitate</h2>
+            <p>Confidențialitatea datelor dumneavoastră este importantă pentru noi. Această pagină explică ce date colectăm și cum sunt ele utilizate în cadrul aplicației <b>Dulce de Poveste</b>.</p>
+
+            <h3>1. Ce date colectăm</h3>
+            <ul>
+                <li><b>Date de cont:</b> username, nume, prenume, adresă de e-mail, data nașterii (opțional), preferințe de afișare (culoare chat, opțiune font mărit) și fotografie de profil (opțional).</li>
+                <li><b>Date tehnice de sesiune:</b> adresa IP și paginile accesate, utilizate pentru funcționarea sesiunii și afișarea utilizatorilor online.</li>
+            </ul>
+
+            <h3>2. Securitatea datelor</h3>
+            <p>Parolele nu sunt stocate niciodată în clar: ele sunt criptate pe server înainte de salvarea în baza de date PostgreSQL.</p>
+
+            <h3>3. Cookie-uri și stocare locală</h3>
+            <p>Site-ul folosește cookie-uri de sesiune necesare autentificării și preferințe salvate local pentru tema vizuală (light/dark).</p>
+
+            <h3>4. Drepturile utilizatorului</h3>
+            <ul>
+                <li>Puteți vizualiza și actualiza datele personale oricând din pagina <a href="/profil">Profil</a>.</li>
+                <li>Puteți solicita ștergerea definitivă a contului din meniul utilizatorului, caz în care toate datele asociate sunt eliminate din baza de date.</li>
+            </ul>
+
+            <h3>5. Contact</h3>
+            <p>Pentru solicitări privind confidențialitatea, ne puteți contacta la <a href="mailto:contact@dulcedepoveste.ro">contact@dulcedepoveste.ro</a>.</p>
+        </section>
+    </main>
+    <%- include("../fragmente/footer") %>
+</body>
+</html>
