@@ -68,6 +68,9 @@
                 <li><a href="/inregistrare"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span class="text-optiune">Înregistrare</span></a></li>
                 <% } else { %>
                 <li><a href="/profil"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="text-optiune">Profil</span></a></li>
+                <% if (locals.utilizator.rol && locals.utilizator.rol.cod === "admin") { %>
+                <li><a href="/utilizatori"><i class="fa-solid fa-users" aria-hidden="true"></i><span class="text-optiune">Utilizatori</span></a></li>
+                <% } %>
                 <% } %>
             </ul>
         </nav>

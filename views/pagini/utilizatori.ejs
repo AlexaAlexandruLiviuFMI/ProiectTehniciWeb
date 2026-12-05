@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title>Utilizatori - Dulce de Poveste</title>
+    <meta name="keywords" content="administrare utilizatori, tabel utilizatori, Dulce de Poveste">
+    <meta name="description" content="Administrarea utilizatorilor înregistrați pe Dulce de Poveste.">
+    <%- include("../fragmente/head") %>
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <section style="grid-column: 1 / -1;">
+            <h2>Utilizatori</h2>
+            <div id="mesaj-utilizatori" class="alert d-none" role="alert"></div>
+
+            <% if (!locals.utilizatori || locals.utilizatori.length === 0) { %>
+                <p>Nu există alți utilizatori înregistrați în baza de date.</p>
+            <% } else { %>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-bordered align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>username</th>
+                            <th>fotografie</th>
+                            <th>problema_vedere</th>
+                            <th>Acțiuni</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% for (const u of locals.utilizatori) { %>
+                        <tr data-user-id="<%- u.id %>">
+                            <td><%- u.username %></td>
+                            <td>
+                                <img src="<%- u.fotografie || '/resurse/imagini/default-user.svg' %>" alt="Poza <%- u.username %>" class="avatar-mic rounded-circle border">
+                            </td>
+                            <td><%- u.problema_vedere ? "Da" : "Nu" %></td>
+                            <td>
+                                <form method="post" action="/sterge_poza" class="form-sterge-poza d-inline">
+                                    <input type="hidden" name="id" value="<%- u.id %>">
+                                    <button type="submit" class="btn btn-sm btn-danger" <%= !u.fotografie ? "disabled" : "" %>>sterge poza</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+            <% } %>
+        </section>
+    </main>
+    <%- include("../fragmente/footer") %>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const boxMesaj = document.getElementById("mesaj-utilizatori");
+            const formulare = document.querySelectorAll(".form-sterge-poza");
+
+            for (const form of formulare) {
+                form.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+                    const idInput = form.querySelector("input[name='id']");
+                    const btn = form.querySelector("button[type='submit']");
+                    const rand = form.closest("tr");
+                    const img = rand ? rand.querySelector("img") : null;
+
+                    try {
+                        const resp = await fetch("/sterge_poza", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Accept": "application/json"
+                            },
+                            body: JSON.stringify({ id: idInput.value })
+                        });
+                        const data = await resp.json();
+
+                        boxMesaj.classList.remove("d-none", "alert-success", "alert-danger");
+                        if (data.ok) {
+                            boxMesaj.classList.add("alert-success");
+                            boxMesaj.textContent = data.mesaj;
+                            if (img && data.defaultImg) {
+                                img.src = data.defaultImg;
+                            }
+                            if (btn) {
+                                btn.disabled = true;
+                            }
+                        } else {
+                            boxMesaj.classList.add("alert-danger");
+                            boxMesaj.textContent = data.mesaj || "Nu s-a putut șterge poza.";
+                        }
+                    } catch (err) {
+                        boxMesaj.classList.remove("d-none", "alert-success");
+                        boxMesaj.classList.add("alert-danger");
+                        boxMesaj.textContent = "Eroare de rețea: " + err.message;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -871,6 +871,84 @@ app.post("/profil", function (req, res) {
     });
 });
 
+app.get("/utilizatori", async function (req, res) {
+    if (!res.locals.utilizator || res.locals.utilizator.rol.cod !== "admin") {
+        afisareEroare(res, 403, "Acces interzis", "Această pagină este accesibilă doar administratorilor.");
+        return;
+    }
+    try {
+        const toti = await Utilizator.cautaAsync();
+        const utilizatori = toti
+            .filter((u) => u.id !== req.session.utilizator.id)
+            .sort((a, b) => a.id - b.id);
+        res.render("pagini/utilizatori", { utilizatori });
+    } catch (err) {
+        console.error("Eroare la GET /utilizatori:", err.message);
+        afisareEroare(res, 500, "Eroare la încărcarea utilizatorilor", err.message);
+    }
+});
+
+app.post("/sterge_poza", async function (req, res) {
+    const esteAjax = req.headers.accept && req.headers.accept.includes("application/json");
+    if (!res.locals.utilizator || res.locals.utilizator.rol.cod !== "admin") {
+        if (esteAjax) {
+            return res.status(403).json({ ok: false, mesaj: "Acces interzis." });
+        }
+        afisareEroare(res, 403, "Acces interzis", "Doar administratorii pot șterge pozele utilizatorilor.");
+        return;
+    }
+
+    try {
+        const idUtiliz = parseInt(req.body.id, 10);
+        if (isNaN(idUtiliz)) {
+            if (esteAjax) return res.status(400).json({ ok: false, mesaj: "ID utilizator invalid." });
+            return res.redirect("/utilizatori");
+        }
+
+        const lista = await Utilizator.cautaAsync({ id: idUtiliz });
+        if (lista.length === 0) {
+            if (esteAjax) return res.status(404).json({ ok: false, mesaj: "Utilizatorul nu a fost găsit." });
+            afisareEroare(res, 404, "Utilizator inexistent", "Utilizatorul nu a fost găsit.");
+            return;
+        }
+
+        const utiliz = lista[0];
+        if (utiliz.fotografie) {
+            const caleFisier = path.join(__dirname, utiliz.fotografie.replace(/^\//, ""));
+            if (fs.existsSync(caleFisier)) {
+                fs.unlinkSync(caleFisier);
+            }
+            await utiliz.modifica({ fotografie: null });
+
+            const mesaj = `Nu ne mai plăcea cum arăți, ${utiliz.prenume} ${utiliz.nume}, așa că ți-am șters poza. Sorry!`;
+            try {
+                await utiliz.trimiteMail(
+                    "Fotografie de profil ștearsă - Dulce de Poveste",
+                    mesaj,
+                    `<p>${mesaj}</p>`
+                );
+            } catch (mailErr) {
+                console.warn("Nu s-a putut trimite mailul de ștergere poză:", mailErr.message);
+            }
+        }
+
+        if (esteAjax) {
+            return res.json({
+                ok: true,
+                mesaj: `Poza utilizatorului ${utiliz.username} a fost ștearsă.`,
+                defaultImg: "/resurse/imagini/default-user.svg"
+            });
+        }
+        res.redirect("/utilizatori");
+    } catch (err) {
+        console.error("Eroare la POST /sterge_poza:", err.message);
+        if (esteAjax) {
+            return res.status(500).json({ ok: false, mesaj: "Eroare la ștergerea pozei: " + err.message });
+        }
+        afisareEroare(res, 500, "Eroare la ștergerea pozei", err.message);
+    }
+});
+
 // Bonus 405: metodă HTTP nepermisă (non-GET/HEAD) pe rutele de pagină
 app.use(function (req, res, next) {
     if (req.method !== "GET" && req.method !== "HEAD") {
