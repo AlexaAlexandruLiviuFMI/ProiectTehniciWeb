@@ -949,6 +949,129 @@ app.post("/sterge_poza", async function (req, res) {
     }
 });
 
+app.get("/administrare", async function (req, res) {
+    if (!res.locals.utilizator || res.locals.utilizator.rol.cod !== "admin") {
+        afisareEroare(res, 403, "Acces interzis", "Această pagină este accesibilă doar administratorilor.");
+        return;
+    }
+    try {
+        const rez = await client.query("SELECT * FROM prajituri ORDER BY id");
+        const mesajAdmin = req.session.mesajAdmin || null;
+        const eroareAdmin = req.session.eroareAdmin || null;
+        delete req.session.mesajAdmin;
+        delete req.session.eroareAdmin;
+
+        res.render("pagini/administrare", {
+            produse: rez.rows,
+            categorii: ["prajituri", "patiserie", "torturi", "candy_bar"],
+            subcategorii: ["clasic", "fara_zahar", "vegan", "festiv"],
+            mesajAdmin,
+            eroareAdmin
+        });
+    } catch (err) {
+        console.error("Eroare la GET /administrare:", err.message);
+        afisareEroare(res, 500, "Eroare la încărcarea paginii de administrare", err.message);
+    }
+});
+
+function valideazaProdusBody(body) {
+    const nume = (body.nume || "").trim();
+    const descriere = (body.descriere || "").trim();
+    const imagine = (body.imagine || "").trim();
+    const categorie = (body.categorie || "").trim();
+    const subcategorie = (body.subcategorie || "").trim();
+    const pret = parseFloat(body.pret);
+    const gramaj = parseInt(body.gramaj, 10);
+    const calorii = parseInt(body.calorii, 10);
+    const aroma = (body.aroma || "").trim();
+    const ingrediente = (body.ingrediente || "").trim();
+    const fara_gluten = Boolean(body.fara_gluten);
+
+    if (!nume || !descriere || !imagine || !categorie || !subcategorie || !aroma || !ingrediente) {
+        return { eroare: "Toate câmpurile text ale produsului sunt obligatorii." };
+    }
+    if (isNaN(pret) || pret < 0 || isNaN(gramaj) || gramaj < 0 || isNaN(calorii) || calorii < 0) {
+        return { eroare: "Prețul, gramajul și caloriile trebuie să fie numere pozitive." };
+    }
+    return {
+        date: { nume, descriere, imagine, categorie, subcategorie, pret, gramaj, calorii, aroma, ingrediente, fara_gluten }
+    };
+}
+
+app.post("/administrare/adauga", async function (req, res) {
+    if (!res.locals.utilizator || res.locals.utilizator.rol.cod !== "admin") {
+        afisareEroare(res, 403, "Acces interzis", "Doar administratorii pot adăuga produse.");
+        return;
+    }
+    const rez = valideazaProdusBody(req.body);
+    if (rez.eroare) {
+        req.session.eroareAdmin = rez.eroare;
+        return res.redirect("/administrare");
+    }
+    const d = rez.date;
+    try {
+        await client.query(
+            `INSERT INTO prajituri (nume, descriere, imagine, categorie, subcategorie, pret, gramaj, calorii, aroma, ingrediente, fara_gluten)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+            [d.nume, d.descriere, d.imagine, d.categorie, d.subcategorie, d.pret, d.gramaj, d.calorii, d.aroma, d.ingrediente, d.fara_gluten]
+        );
+        req.session.mesajAdmin = `Produsul "${d.nume}" a fost adăugat cu succes.`;
+    } catch (err) {
+        req.session.eroareAdmin = "Eroare la adăugarea produsului: " + err.message;
+    }
+    res.redirect("/administrare");
+});
+
+app.post("/administrare/modifica", async function (req, res) {
+    if (!res.locals.utilizator || res.locals.utilizator.rol.cod !== "admin") {
+        afisareEroare(res, 403, "Acces interzis", "Doar administratorii pot modifica produse.");
+        return;
+    }
+    const idProd = parseInt(req.body.id, 10);
+    if (isNaN(idProd)) {
+        req.session.eroareAdmin = "ID produs invalid.";
+        return res.redirect("/administrare");
+    }
+    const rez = valideazaProdusBody(req.body);
+    if (rez.eroare) {
+        req.session.eroareAdmin = rez.eroare;
+        return res.redirect("/administrare");
+    }
+    const d = rez.date;
+    try {
+        await client.query(
+            `UPDATE prajituri
+             SET nume = $1, descriere = $2, imagine = $3, categorie = $4, subcategorie = $5,
+                 pret = $6, gramaj = $7, calorii = $8, aroma = $9, ingrediente = $10, fara_gluten = $11
+             WHERE id = $12`,
+            [d.nume, d.descriere, d.imagine, d.categorie, d.subcategorie, d.pret, d.gramaj, d.calorii, d.aroma, d.ingrediente, d.fara_gluten, idProd]
+        );
+        req.session.mesajAdmin = `Produsul "${d.nume}" (ID ${idProd}) a fost actualizat.`;
+    } catch (err) {
+        req.session.eroareAdmin = "Eroare la modificarea produsului: " + err.message;
+    }
+    res.redirect("/administrare");
+});
+
+app.post("/administrare/sterge", async function (req, res) {
+    if (!res.locals.utilizator || res.locals.utilizator.rol.cod !== "admin") {
+        afisareEroare(res, 403, "Acces interzis", "Doar administratorii pot șterge produse.");
+        return;
+    }
+    const idProd = parseInt(req.body.id, 10);
+    if (isNaN(idProd)) {
+        req.session.eroareAdmin = "ID produs invalid.";
+        return res.redirect("/administrare");
+    }
+    try {
+        await client.query("DELETE FROM prajituri WHERE id = $1", [idProd]);
+        req.session.mesajAdmin = `Produsul cu ID ${idProd} a fost șters.`;
+    } catch (err) {
+        req.session.eroareAdmin = "Eroare la ștergerea produsului: " + err.message;
+    }
+    res.redirect("/administrare");
+});
+
 // Bonus 405: metodă HTTP nepermisă (non-GET/HEAD) pe rutele de pagină
 app.use(function (req, res, next) {
     if (req.method !== "GET" && req.method !== "HEAD") {

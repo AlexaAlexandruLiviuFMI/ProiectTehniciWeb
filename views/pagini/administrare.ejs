@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title>Administrare produse - Dulce de Poveste</title>
+    <meta name="keywords" content="administrare produse, adăugare, modificare, ștergere, Dulce de Poveste">
+    <meta name="description" content="Panou de administrare pentru adăugarea, modificarea și ștergerea produselor Dulce de Poveste.">
+    <%- include("../fragmente/head") %>
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <section style="grid-column: 1 / -1;">
+            <h2>Administrare produse</h2>
+
+            <% if (locals.eroareAdmin) { %>
+                <div class="alert alert-danger" role="alert"><%- locals.eroareAdmin %></div>
+            <% } %>
+            <% if (locals.mesajAdmin) { %>
+                <div class="alert alert-success" role="alert"><%- locals.mesajAdmin %></div>
+            <% } %>
+
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Adaugă produs nou</div>
+                <div class="card-body">
+                    <form method="post" action="/administrare/adauga" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="add-nume" class="form-label">Nume *:</label>
+                            <input type="text" id="add-nume" name="nume" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="add-categorie" class="form-label">Categorie *:</label>
+                            <select id="add-categorie" name="categorie" class="form-select" required>
+                                <% for (const c of locals.categorii) { %>
+                                    <option value="<%- c %>"><%- c %></option>
+                                <% } %>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="add-subcategorie" class="form-label">Subcategorie *:</label>
+                            <select id="add-subcategorie" name="subcategorie" class="form-select" required>
+                                <% for (const sc of locals.subcategorii) { %>
+                                    <option value="<%- sc %>"><%- sc %></option>
+                                <% } %>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="add-pret" class="form-label">Preț (RON) *:</label>
+                            <input type="number" step="0.01" min="0" id="add-pret" name="pret" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="add-gramaj" class="form-label">Gramaj (g) *:</label>
+                            <input type="number" min="0" id="add-gramaj" name="gramaj" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="add-calorii" class="form-label">Calorii *:</label>
+                            <input type="number" min="0" id="add-calorii" name="calorii" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="add-aroma" class="form-label">Aromă *:</label>
+                            <input type="text" id="add-aroma" name="aroma" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="add-imagine" class="form-label">Cale imagine *:</label>
+                            <input type="text" id="add-imagine" name="imagine" class="form-control" value="/resurse/imagini/galerie/ecler-vanilie.png" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add-ingrediente" class="form-label">Ingrediente *:</label>
+                            <input type="text" id="add-ingrediente" name="ingrediente" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add-descriere" class="form-label">Descriere *:</label>
+                            <input type="text" id="add-descriere" name="descriere" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" id="add-gluten" name="fara_gluten" class="form-check-input">
+                                <label for="add-gluten" class="form-check-label">Fără gluten</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-success">Adaugă produs</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <h3>Produse existente (<%- locals.produse.length %>)</h3>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-bordered align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Produs (editare)</th>
+                            <th>Ștergere</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% for (const p of locals.produse) { %>
+                        <tr>
+                            <td><%- p.id %></td>
+                            <td>
+                                <form method="post" action="/administrare/modifica" class="row g-2 align-items-end">
+                                    <input type="hidden" name="id" value="<%- p.id %>">
+                                    <div class="col-md-3">
+                                        <label class="form-label small mb-0">Nume</label>
+                                        <input type="text" name="nume" class="form-control form-control-sm" value="<%- p.nume %>" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small mb-0">Categorie</label>
+                                        <select name="categorie" class="form-select form-select-sm">
+                                            <% for (const c of locals.categorii) { %>
+                                                <option value="<%- c %>" <%= p.categorie === c ? "selected" : "" %>><%- c %></option>
+                                            <% } %>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small mb-0">Subcategorie</label>
+                                        <select name="subcategorie" class="form-select form-select-sm">
+                                            <% for (const sc of locals.subcategorii) { %>
+                                                <option value="<%- sc %>" <%= p.subcategorie === sc ? "selected" : "" %>><%- sc %></option>
+                                            <% } %>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <label class="form-label small mb-0">Preț</label>
+                                        <input type="number" step="0.01" min="0" name="pret" class="form-control form-control-sm" value="<%- p.pret %>" required>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <label class="form-label small mb-0">Gramaj</label>
+                                        <input type="number" min="0" name="gramaj" class="form-control form-control-sm" value="<%- p.gramaj %>" required>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <label class="form-label small mb-0">Calorii</label>
+                                        <input type="number" min="0" name="calorii" class="form-control form-control-sm" value="<%- p.calorii %>" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small mb-0">Aromă</label>
+                                        <input type="text" name="aroma" class="form-control form-control-sm" value="<%- p.aroma %>" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small mb-0">Imagine</label>
+                                        <input type="text" name="imagine" class="form-control form-control-sm" value="<%- p.imagine %>" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small mb-0">Ingrediente</label>
+                                        <input type="text" name="ingrediente" class="form-control form-control-sm" value="<%- p.ingrediente %>" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small mb-0">Descriere</label>
+                                        <input type="text" name="descriere" class="form-control form-control-sm" value="<%- p.descriere %>" required>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <div class="form-check">
+                                            <input type="checkbox" name="fara_gluten" class="form-check-input" <%= p.fara_gluten ? "checked" : "" %>>
+                                            <label class="form-check-label small">Fără gluten</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <button type="submit" class="btn btn-sm btn-primary w-100">Salvează</button>
+                                    </div>
+                                </form>
+                            </td>
+                            <td>
+                                <form method="post" action="/administrare/sterge" onsubmit="return confirm('Sigur ștergi acest produs?');">
+                                    <input type="hidden" name="id" value="<%- p.id %>">
+                                    <button type="submit" class="btn btn-sm btn-danger">Șterge</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <%- include("../fragmente/footer") %>
+</body>
+</html>
