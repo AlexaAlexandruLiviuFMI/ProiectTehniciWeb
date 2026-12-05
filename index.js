@@ -1099,6 +1099,71 @@ app.post("/administrare/sterge", async function (req, res) {
     res.redirect("/administrare");
 });
 
+app.get("/stergere-cont", function (req, res) {
+    if (!req.session.utilizator) {
+        afisareEroare(res, 403, "Acces restricționat", "Trebuie să fii autentificat pentru a-ți șterge contul.");
+        return;
+    }
+    res.render("pagini/stergere-cont");
+});
+
+app.post("/stergere-cont", async function (req, res) {
+    if (!req.session.utilizator) {
+        afisareEroare(res, 403, "Acces restricționat", "Trebuie să fii autentificat pentru a-ți șterge contul.");
+        return;
+    }
+
+    try {
+        const parola = req.body.parola || "";
+        const utiliz = await Utilizator.getUtilizDupaUsernameAsync(req.session.utilizator.username);
+        if (!utiliz) {
+            afisareEroare(res, 404, "Utilizator inexistent", "Contul nu a fost găsit.");
+            return;
+        }
+
+        if (!parola || Utilizator.criptareParola(parola) !== utiliz.parola) {
+            res.render("pagini/stergere-cont", {
+                eroare: "Parola introdusă este incorectă. Contul nu a fost șters."
+            });
+            return;
+        }
+
+        if (utiliz.fotografie) {
+            const caleFisier = path.join(__dirname, utiliz.fotografie.replace(/^\//, ""));
+            if (fs.existsSync(caleFisier)) {
+                fs.unlinkSync(caleFisier);
+            }
+            const folderUser = path.dirname(caleFisier);
+            if (fs.existsSync(folderUser) && fs.readdirSync(folderUser).length === 0) {
+                fs.rmdirSync(folderUser);
+            }
+        }
+
+        await utiliz.sterge();
+
+        const mesajText = `La revedere, ${utiliz.prenume} ${utiliz.nume}! Contul tău (${utiliz.username}) de pe Dulce de Poveste a fost șters conform cererii tale.`;
+        const mesajHtml = `<p>La revedere, <b>${utiliz.prenume} ${utiliz.nume}</b>!</p><p>Contul tău (<b>${utiliz.username}</b>) de pe <b>Dulce de Poveste</b> a fost șters definitiv conform cererii tale. Te așteptăm oricând cu drag!</p>`;
+
+        try {
+            await utiliz.trimiteMail("La revedere - Dulce de Poveste", mesajText, mesajHtml);
+        } catch (mailErr) {
+            console.warn("Nu s-a putut trimite mailul de la revedere:", mailErr.message);
+        }
+
+        req.session.destroy(function () {
+            res.locals.utilizator = null;
+            res.render("pagini/stergere-cont", {
+                mesajSucces: `Contul <b>${utiliz.username}</b> a fost șters definitiv. La revedere!`
+            });
+        });
+    } catch (err) {
+        console.error("Eroare la POST /stergere-cont:", err.message);
+        res.render("pagini/stergere-cont", {
+            eroare: "Eroare la ștergerea contului: " + err.message
+        });
+    }
+});
+
 // Bonus 405: metodă HTTP nepermisă (non-GET/HEAD) pe rutele de pagină
 app.use(function (req, res, next) {
     if (req.method !== "GET" && req.method !== "HEAD") {

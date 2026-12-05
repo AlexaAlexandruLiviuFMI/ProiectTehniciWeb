@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title>Ștergere cont - Dulce de Poveste</title>
+    <meta name="keywords" content="ștergere cont, dezactivare cont, Dulce de Poveste">
+    <meta name="description" content="Ștergerea definitivă a contului de utilizator pe Dulce de Poveste.">
+    <%- include("../fragmente/head") %>
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <section style="grid-column: 1 / -1;">
+            <h2>Ștergere cont</h2>
+
+            <% if (locals.eroare) { %>
+                <div class="alert alert-danger" role="alert"><%- locals.eroare %></div>
+            <% } %>
+            <% if (locals.mesajSucces) { %>
+                <div class="alert alert-success" role="alert"><%- locals.mesajSucces %></div>
+                <p><a href="/" class="btn btn-primary">Înapoi la pagina principală</a></p>
+            <% } else { %>
+                <div class="alert alert-warning" role="alert">
+                    Atenție! Această acțiune este ireversibilă. Contul și datele asociate vor fi șterse definitiv din baza de date.
+                </div>
+                <form method="post" action="/stergere-cont" class="row g-3" onsubmit="return confirm('Ești sigur că vrei să îți ștergi contul definitiv?');">
+                    <div class="col-md-6">
+                        <label for="inp-parola-stergere" class="form-label">Introdu parola pentru confirmare *:</label>
+                        <input type="password" id="inp-parola-stergere" name="parola" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-danger">Șterge contul definitiv</button>
+                        <a href="/profil" class="btn btn-secondary ms-2">Renunță</a>
+                    </div>
+                </form>
+            <% } %>
+        </section>
+    </main>
+    <%- include("../fragmente/footer") %>
+</body>
+</html>

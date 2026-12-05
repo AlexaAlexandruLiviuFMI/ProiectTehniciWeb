@@ -69,7 +69,13 @@
                 <% if (!locals.utilizator) { %>
                 <li><a href="/inregistrare"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span class="text-optiune">Înregistrare</span></a></li>
                 <% } else { %>
-                <li><a href="/profil"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="text-optiune">Profil</span></a></li>
+                <li>
+                    <a href="/profil"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="text-optiune">Profil</span></a>
+                    <ul>
+                        <li><a href="/profil">Date profil</a></li>
+                        <li><a href="/stergere-cont">Ștergere cont</a></li>
+                    </ul>
+                </li>
                 <% if (locals.utilizator.rol && locals.utilizator.rol.cod === "admin") { %>
                 <li><a href="/utilizatori"><i class="fa-solid fa-users" aria-hidden="true"></i><span class="text-optiune">Utilizatori</span></a></li>
                 <li><a href="/administrare"><i class="fa-solid fa-toolbox" aria-hidden="true"></i><span class="text-optiune">Administrare</span></a></li>
