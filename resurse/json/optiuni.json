@@ -1,0 +1,7 @@
+{
+    "mentenanta": false,
+    "durata_sesiune_minute": 1,
+    "max_incercari_login": 5,
+    "ferestra_incercari_minute": 10,
+    "durata_blocare_minute": 60
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title>Resetare parolă - Dulce de Poveste</title>
+    <meta name="keywords" content="resetare parolă, recuperare cont, Dulce de Poveste">
+    <meta name="description" content="Recuperează sau resetează parola contului tău pe Dulce de Poveste.">
+    <%- include("../fragmente/head") %>
+</head>
+<body>
+    <%- include("../fragmente/header") %>
+    <main>
+        <section style="grid-column: 1 / -1;">
+            <h2>Resetare parolă</h2>
+
+            <% if (locals.eroare) { %>
+                <div class="alert alert-danger" role="alert"><%- locals.eroare %></div>
+            <% } %>
+            <% if (locals.mesajSucces) { %>
+                <div class="alert alert-success" role="alert"><%- locals.mesajSucces %></div>
+                <p><a href="/" class="btn btn-primary">Înapoi la pagina principală</a></p>
+            <% } else if (locals.mod === "noua") { %>
+                <form method="post" action="/resetare-parola/<%- locals.token %>/<%- encodeURIComponent(locals.username) %>" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="inp-reset-parola" class="form-label">Parolă nouă *:</label>
+                        <input type="password" id="inp-reset-parola" name="parola" class="form-control" required>
+                        <small class="text-muted">Minim o literă mare, o literă mică, 2 cifre și caracterul punct (.).</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="inp-reset-rparola" class="form-label">Reintroducere parolă nouă *:</label>
+                        <input type="password" id="inp-reset-rparola" name="rparola" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Salvează noua parolă</button>
+                    </div>
+                </form>
+            <% } else { %>
+                <p>Introdu username-ul contului tău pentru a primi un link de resetare a parolei pe e-mail.</p>
+                <form method="post" action="/resetare-parola" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="inp-reset-user" class="form-label">Username *:</label>
+                        <input type="text" id="inp-reset-user" name="username" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Trimite link de resetare</button>
+                    </div>
+                </form>
+            <% } %>
+        </section>
+    </main>
+    <%- include("../fragmente/footer") %>
+</body>
+</html>

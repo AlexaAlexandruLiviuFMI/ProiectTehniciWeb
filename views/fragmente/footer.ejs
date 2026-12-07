@@ -10,8 +10,24 @@
             <p>Chat: <a href="https://wa.me/40712345678" target="_blank" rel="noopener noreferrer">Scrie-ne pe WhatsApp</a></p>
         </address>
         <iframe src="https://www.google.com/maps?q=Facultatea+de+Matematica+si+Informatica+Bucuresti&amp;output=embed" width="600" height="350" title="Locația cofetăriei pe Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-        <p><small>&copy; Dulce de Poveste. Pagină creată la <time datetime="2026-12-01">1 decembrie 2026</time>.</small></p>
+        <%
+            const dataModif = locals.dataUltimaModificareSite ? new Date(locals.dataUltimaModificareSite) : new Date("2026-12-01");
+            const dataModifIso = dataModif.toISOString().split("T")[0];
+            const dataModifRo = dataModif.toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" });
+        %>
+        <p><small>&copy; Dulce de Poveste. Ultima modificare a site-ului: <time datetime="<%- dataModifIso %>"><%- dataModifRo %></time>.</small></p>
         <p><small><a href="/termeni">Termeni și condiții</a> | <a href="/confidentialitate">Politică de confidențialitate</a></small></p>
+        <% if (locals.auSurvenitModificari) { %>
+            <div id="notificare-modificari" class="alert alert-info position-fixed top-0 end-0 m-3 shadow" role="status" style="z-index: 2000;">
+                Au survenit modificări pe site.
+            </div>
+            <script>
+                setTimeout(function () {
+                    const el = document.getElementById("notificare-modificari");
+                    if (el) el.remove();
+                }, 3000);
+            </script>
+        <% } %>
         <p id="banner-print">Acesta este un proiect școlar!</p>
         <p id="banner">Acesta este un proiect școlar. <span id="mesaj-cookies">Acceptați cookie-urile de pe site? <button id="ok_cookies" type="button" class="btn btn-sm btn-light">Ok</button></span></p>
     </footer>

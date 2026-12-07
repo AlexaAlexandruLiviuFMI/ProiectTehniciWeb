@@ -32,7 +32,11 @@ class Utilizator {
         problema_vedere = false,
         fotografie = null,
         cod = null,
-        confirmat_mail = false
+        confirmat_mail = false,
+        salt = null,
+        tema = "light",
+        ultima_logare = null,
+        ramai_logat = false
     } = {}) {
         this.id = id;
         this.username = username;
@@ -50,6 +54,10 @@ class Utilizator {
         this.fotografie = fotografie;
         this.cod = cod;
         this.confirmat_mail = Boolean(confirmat_mail);
+        this.salt = salt;
+        this.tema = tema || "light";
+        this.ultima_logare = ultima_logare;
+        this.ramai_logat = Boolean(ramai_logat);
     }
 
     /**
@@ -71,12 +79,21 @@ class Utilizator {
     }
 
     /**
-     * Criptează parola folosind scrypt.
+     * Criptează parola folosind scrypt și salt-ul specificat (sau salt-ul implicit).
      * @param {string} parola Parola în clar
+     * @param {string} [salt=Utilizator.parolaCriptare] Salt-ul de criptare
      * @returns {string}
      */
-    static criptareParola(parola) {
-        return crypto.scryptSync(parola, Utilizator.parolaCriptare, Utilizator.lungimeCod).toString("hex");
+    static criptareParola(parola, salt = Utilizator.parolaCriptare) {
+        return crypto.scryptSync(parola, salt || Utilizator.parolaCriptare, Utilizator.lungimeCod).toString("hex");
+    }
+
+    /**
+     * Generează un salt aleator pentru un utilizator.
+     * @returns {string}
+     */
+    static genereazaSalt() {
+        return crypto.randomBytes(16).toString("hex");
     }
 
     /**
@@ -89,7 +106,9 @@ class Utilizator {
             throw new Error(`Username-ul "${this.username}" există deja în baza de date.`);
         }
 
-        const parolaCriptata = Utilizator.criptareParola(this.parola);
+        const saltNou = this.salt || Utilizator.genereazaSalt();
+        this.salt = saltNou;
+        const parolaCriptata = Utilizator.criptareParola(this.parola, saltNou);
         const token = this.cod || parole.genereazaToken(64);
         this.cod = token;
 
@@ -102,13 +121,16 @@ class Utilizator {
                     prenume: this.prenume,
                     email: this.email,
                     parola: parolaCriptata,
+                    salt: saltNou,
                     data_nasterii: this.data_nasterii || null,
                     culoare_chat: this.culoare_chat || "black",
                     rol: this.rol.cod,
                     problema_vedere: this.problema_vedere,
                     fotografie: this.fotografie,
                     cod: token,
-                    confirmat_mail: this.confirmat_mail
+                    confirmat_mail: this.confirmat_mail,
+                    tema: this.tema || "light",
+                    ramai_logat: this.ramai_logat
                 }
             }, (err, rez) => {
                 if (err) {
@@ -137,7 +159,10 @@ class Utilizator {
 
         const campuriActualizate = { ...dateNoi };
         if (campuriActualizate.parola) {
-            campuriActualizate.parola = Utilizator.criptareParola(campuriActualizate.parola);
+            const saltFolosit = Utilizator.genereazaSalt();
+            campuriActualizate.salt = saltFolosit;
+            campuriActualizate.parola = Utilizator.criptareParola(campuriActualizate.parola, saltFolosit);
+            this.salt = saltFolosit;
         }
 
         await new Promise((resolve, reject) => {

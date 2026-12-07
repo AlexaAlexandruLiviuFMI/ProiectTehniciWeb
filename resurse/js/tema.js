@@ -21,14 +21,31 @@ window.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    const temaSalvata = localStorage.getItem("tema");
-    aplicaTema(temaSalvata === "dark");
+    const temaServer = switchTema ? switchTema.dataset.temaServer : "";
+    const incarcaServer = switchTema ? switchTema.dataset.incarcaServer === "true" : false;
+
+    if (incarcaServer && (temaServer === "dark" || temaServer === "light")) {
+        localStorage.setItem("tema", temaServer);
+        aplicaTema(temaServer === "dark");
+    } else {
+        const temaSalvata = localStorage.getItem("tema");
+        aplicaTema(temaSalvata === "dark");
+    }
 
     if (switchTema) {
         switchTema.addEventListener("change", function () {
             const esteDark = switchTema.checked;
-            localStorage.setItem("tema", esteDark ? "dark" : "light");
+            const nouaTema = esteDark ? "dark" : "light";
+            localStorage.setItem("tema", nouaTema);
             aplicaTema(esteDark);
+
+            if (switchTema.dataset.logat === "true") {
+                fetch("/api/tema", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ tema: nouaTema })
+                }).catch(function () {});
+            }
         });
     }
 });

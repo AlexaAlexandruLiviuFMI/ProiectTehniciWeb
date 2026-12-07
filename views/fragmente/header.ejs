@@ -7,6 +7,7 @@
                         <input type="text" name="username" class="form-control form-control-sm" style="width: auto;" placeholder="Username" required aria-label="Username">
                         <input type="password" name="parola" class="form-control form-control-sm" style="width: auto;" placeholder="Parolă" required aria-label="Parolă">
                         <button type="submit" class="btn btn-sm btn-primary">Autentificare</button>
+                        <a href="/resetare-parola" class="small text-decoration-none">Ai uitat parola?</a>
                     </form>
                 <% } else { %>
                     <div class="d-flex align-items-center gap-2">
@@ -15,7 +16,7 @@
                     </div>
                 <% } %>
                 <div class="form-check form-switch d-inline-flex align-items-center gap-2" id="container-tema">
-                    <input class="form-check-input" type="checkbox" role="switch" id="schimba-tema" aria-label="Schimbă tema light/dark">
+                    <input class="form-check-input" type="checkbox" role="switch" id="schimba-tema" aria-label="Schimbă tema light/dark" data-logat="<%- locals.utilizator ? 'true' : 'false' %>" data-tema-server="<%- locals.utilizator ? (locals.utilizator.tema || 'light') : '' %>" data-incarca-server="<%- locals.incarcaTemaServer ? 'true' : 'false' %>">
                     <label class="form-check-label" for="schimba-tema">
                         <i id="icon-tema" class="fa-solid fa-sun" aria-hidden="true"></i>
                     </label>
