@@ -80,6 +80,10 @@
                         <input type="checkbox" id="inp-vedere-prof" name="problema_vedere" class="form-check-input" <%= (u && u.problema_vedere) ? "checked" : "" %>>
                         <label for="inp-vedere-prof" class="form-check-label">Am probleme de vedere (font dublu)</label>
                     </div>
+                    <div class="form-check mt-1">
+                        <input type="checkbox" id="inp-ramai-logat" name="ramai_logat" class="form-check-input" <%= (u && u.ramai_logat) ? "checked" : "" %>>
+                        <label for="inp-ramai-logat" class="form-check-label">Rămâi logat automat pe acest IP (nu expira sesiunea după 1 minut)</label>
+                    </div>
                 </div>
                 <div class="col-md-6">
                     <label for="inp-parola-noua" class="form-label">Parolă nouă (opțional):</label>

@@ -16,6 +16,22 @@
             <% if (locals.eroare) { %>
                 <div class="alert alert-danger" role="alert"><%- locals.eroare %></div>
             <% } %>
+            <% if (locals.sugestiiUsername && locals.sugestiiUsername.length > 0) { %>
+                <div class="alert alert-info" role="alert">
+                    Sugestii de username disponibile:
+                    <% for (const sug of locals.sugestiiUsername) { %>
+                        <button type="button" class="btn btn-sm btn-outline-primary ms-1 sug-username" data-username="<%- sug %>"><%- sug %></button>
+                    <% } %>
+                </div>
+                <script>
+                    document.querySelectorAll(".sug-username").forEach(function (btn) {
+                        btn.addEventListener("click", function () {
+                            const inp = document.getElementById("inp-username-reg");
+                            if (inp) inp.value = btn.dataset.username;
+                        });
+                    });
+                </script>
+            <% } %>
             <% if (locals.mesajSucces) { %>
                 <div class="alert alert-success" role="alert"><%- locals.mesajSucces %></div>
             <% } %>

@@ -45,6 +45,26 @@ client.query("SELECT unnest(enum_range(NULL::categ_prajitura)) AS categ")
         console.error("Eroare la conectarea cu PostgreSQL:", err.message);
     });
 
+const caleSqlBonusuri = path.join(__dirname, "resurse", "sql", "utilizatori_bonusuri.sql");
+if (fs.existsSync(caleSqlBonusuri)) {
+    client.query(fs.readFileSync(caleSqlBonusuri, "utf8")).catch((err) => {
+        console.warn("Migrare coloane bonusuri:", err.message);
+    });
+}
+
+/**
+ * Citește opțiunile serverului din resurse/json/optiuni.json.
+ * @returns {Object}
+ */
+function citesteOptiuni() {
+    const cale = path.join(__dirname, "resurse", "json", "optiuni.json");
+    try {
+        return JSON.parse(fs.readFileSync(cale, "utf8"));
+    } catch (_err) {
+        return { mentenanta: false, durata_sesiune_minute: 1, max_incercari_login: 5, ferestra_incercari_minute: 10, durata_blocare_minute: 60 };
+    }
+}
+
 const vect_foldere = ["temp", "logs", "backup", "fisiere_uploadate"];
 for (const folder of vect_foldere) {
     const caleFolder = path.join(__dirname, folder);
@@ -420,6 +440,15 @@ app.use("/resurse", express.static(path.join(__dirname, "resurse")));
 app.use("/fisiere_uploadate", express.static(path.join(__dirname, "fisiere_uploadate")));
 app.use("/dist", express.static(path.join(__dirname, "node_modules", "bootstrap", "dist")));
 
+app.use(function (req, res, next) {
+    const optiuni = citesteOptiuni();
+    if (optiuni.mentenanta) {
+        res.status(503).render("pagini/mentenanta");
+        return;
+    }
+    next();
+});
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(session({
@@ -428,7 +457,71 @@ app.use(session({
     saveUninitialized: false
 }));
 
+/**
+ * Returnează cea mai recentă dată a modificării unui fișier .ejs din views/.
+ * @param {string} dir
+ * @returns {number} Timestamp în ms
+ */
+function obtineMaxMtimeEjs(dir) {
+    let maxMs = 0;
+    if (!fs.existsSync(dir)) return maxMs;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            maxMs = Math.max(maxMs, obtineMaxMtimeEjs(full));
+        } else if (entry.name.endsWith(".ejs")) {
+            maxMs = Math.max(maxMs, fs.statSync(full).mtimeMs);
+        }
+    }
+    return maxMs;
+}
+
+/**
+ * Calculează data ultimei modificări a site-ului: max(data_ultim_produs, data_max_modif_ejs).
+ * @returns {Promise<Date>}
+ */
+async function obtineDataUltimeiModificariSite() {
+    const maxEjsMs = obtineMaxMtimeEjs(path.join(__dirname, "views"));
+    let maxProdMs = 0;
+    try {
+        const rez = await client.query("SELECT MAX(data_adaugare) AS max_data FROM prajituri");
+        if (rez.rows[0] && rez.rows[0].max_data) {
+            maxProdMs = new Date(rez.rows[0].max_data).getTime();
+        }
+    } catch (_err) {}
+    return new Date(Math.max(maxEjsMs, maxProdMs, Date.now() > 0 ? 0 : 0));
+}
+
 app.use(async function (req, res, next) {
+    if (!req.session.utilizator) {
+        try {
+            const rezAuto = await client.query(
+                "SELECT * FROM utilizatori WHERE ramai_logat = TRUE AND ip_salvat = $1 AND confirmat_mail = TRUE LIMIT 1",
+                [req.ip]
+            );
+            if (rezAuto.rows.length > 0) {
+                const uAuto = new Utilizator(rezAuto.rows[0]);
+                req.session.utilizator = {
+                    id: uAuto.id,
+                    username: uAuto.username,
+                    nume: uAuto.nume,
+                    prenume: uAuto.prenume,
+                    email: uAuto.email,
+                    data_nasterii: uAuto.data_nasterii,
+                    data_inregistrare: uAuto.data_inregistrare,
+                    culoare_chat: uAuto.culoare_chat,
+                    rol: uAuto.rol.cod,
+                    problema_vedere: uAuto.problema_vedere,
+                    fotografie: uAuto.fotografie,
+                    confirmat_mail: uAuto.confirmat_mail,
+                    tema: uAuto.tema || "light",
+                    ramai_logat: uAuto.ramai_logat
+                };
+                req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;
+            }
+        } catch (_autoErr) {}
+    }
+
     res.locals.optiuniMeniu = obGlobal.optiuniMeniu;
     res.locals.utilizator = req.session.utilizator ? new Utilizator(req.session.utilizator) : null;
     res.locals.Drepturi = Drepturi;
@@ -436,9 +529,34 @@ app.use(async function (req, res, next) {
     if (req.session.eroareLogin) {
         delete req.session.eroareLogin;
     }
+    res.locals.incarcaTemaServer = Boolean(req.session.incarcaTemaServer);
+    if (req.session.incarcaTemaServer) {
+        delete req.session.incarcaTemaServer;
+    }
 
     if (req.method === "GET" && req.path !== "/favicon.ico") {
         try {
+            const dataModifSite = await obtineDataUltimeiModificariSite();
+            res.locals.dataUltimaModificareSite = dataModifSite;
+
+            let ultimaActivitateMs = req.session.ultimaLogareAnterioara
+                ? new Date(req.session.ultimaLogareAnterioara).getTime()
+                : null;
+            if (!ultimaActivitateMs) {
+                const rezUlt = await client.query(
+                    "SELECT MAX(data_accesare) AS ultima FROM accesari WHERE ip = $1",
+                    [req.ip]
+                );
+                if (rezUlt.rows[0] && rezUlt.rows[0].ultima) {
+                    ultimaActivitateMs = new Date(rezUlt.rows[0].ultima).getTime();
+                }
+            }
+
+            if (ultimaActivitateMs && ultimaActivitateMs < dataModifSite.getTime() && !req.session.vazutNotificareModif) {
+                res.locals.auSurvenitModificari = true;
+                req.session.vazutNotificareModif = true;
+            }
+
             const userId = req.session.utilizator ? req.session.utilizator.id : null;
             await client.query(
                 "INSERT INTO accesari (ip, user_id, pagina) VALUES ($1, $2, $3)",
@@ -473,7 +591,16 @@ app.get(["/", "/index", "/home"], async function (req, res) {
     } catch (err) {
         console.error("Eroare la interogarea utilizatorilor online:", err.message);
     }
-    res.render("pagini/index", { ip: req.ip, galerie, galerieAnimata, utilizatoriOnline });
+    let timpDeLaUltimaLogare = null;
+    if (req.session.ultimaLogareAnterioara) {
+        const diffMs = Date.now() - new Date(req.session.ultimaLogareAnterioara).getTime();
+        const sec = Math.max(0, Math.floor(diffMs / 1000));
+        if (sec < 60) timpDeLaUltimaLogare = `acum ${sec} secunde`;
+        else if (sec < 3600) timpDeLaUltimaLogare = `acum ${Math.floor(sec / 60)} minute`;
+        else if (sec < 86400) timpDeLaUltimaLogare = `acum ${Math.floor(sec / 3600)} ore`;
+        else timpDeLaUltimaLogare = `acum ${Math.floor(sec / 86400)} zile`;
+    }
+    res.render("pagini/index", { ip: req.ip, galerie, galerieAnimata, utilizatoriOnline, timpDeLaUltimaLogare });
 });
 
 app.get("/galerie", async function (req, res) {
@@ -595,14 +722,30 @@ app.post("/inregistrare", function (req, res) {
             erori.push("Parola trebuie să conțină minim o literă mare, o literă mică, 2 cifre și caracterul punct (.).");
         }
 
+        let sugestiiUsername = [];
         const existent = await Utilizator.getUtilizDupaUsernameAsync(username);
         if (existent) {
             erori.push(`Username-ul "${username}" există deja.`);
+            const candidati = [
+                `${username}1`,
+                `${username}2`,
+                `${username}_${new Date().getFullYear()}`,
+                `${username}_dulce`,
+                `${username}${Math.floor(10 + Math.random() * 89)}`,
+                `${username}_ro`
+            ];
+            for (const cand of candidati) {
+                if (sugestiiUsername.length >= 3) break;
+                const luat = await Utilizator.getUtilizDupaUsernameAsync(cand);
+                if (!luat && !sugestiiUsername.includes(cand)) {
+                    sugestiiUsername.push(cand);
+                }
+            }
         }
 
         if (erori.length > 0) {
             stergePozaTemp();
-            res.render("pagini/inregistrare", { eroare: erori.join("<br>") });
+            res.render("pagini/inregistrare", { eroare: erori.join("<br>"), sugestiiUsername });
             return;
         }
 
@@ -696,8 +839,58 @@ app.post("/login", async function (req, res) {
         }
 
         const utiliz = await Utilizator.getUtilizDupaUsernameAsync(username);
-        if (!utiliz || Utilizator.criptareParola(parola) !== utiliz.parola) {
+        if (!utiliz) {
             req.session.eroareLogin = "Username sau parolă incorectă.";
+            return res.redirect(referer);
+        }
+
+        const optiuni = citesteOptiuni();
+        const maxIncercari = optiuni.max_incercari_login || 5;
+        const fereastraMin = optiuni.ferestra_incercari_minute || 10;
+        const durataBlocareMin = optiuni.durata_blocare_minute || 60;
+
+        const rezSec = await client.query(
+            "SELECT incercari_gresite, prima_incercare_gresita, blocat_pana FROM utilizatori WHERE id = $1",
+            [utiliz.id]
+        );
+        const secRow = rezSec.rows[0] || {};
+        const acum = new Date();
+        if (secRow.blocat_pana && new Date(secRow.blocat_pana) > acum) {
+            req.session.eroareLogin = `Logarea pentru acest cont este blocată temporar până la ${new Date(secRow.blocat_pana).toLocaleTimeString("ro-RO")}.`;
+            return res.redirect(referer);
+        }
+
+        if (Utilizator.criptareParola(parola, utiliz.salt || Utilizator.parolaCriptare) !== utiliz.parola) {
+            let incercari = secRow.incercari_gresite || 0;
+            let primaInc = secRow.prima_incercare_gresita ? new Date(secRow.prima_incercare_gresita) : null;
+            if (!primaInc || (acum - primaInc) > fereastraMin * 60 * 1000) {
+                incercari = 1;
+                primaInc = acum;
+            } else {
+                incercari += 1;
+            }
+
+            if (incercari >= maxIncercari) {
+                const blocatPana = new Date(acum.getTime() + durataBlocareMin * 60 * 1000);
+                await client.query(
+                    "UPDATE utilizatori SET incercari_gresite = $1, prima_incercare_gresita = $2, blocat_pana = $3 WHERE id = $4",
+                    [incercari, primaInc, blocatPana, utiliz.id]
+                );
+                try {
+                    await utiliz.trimiteMail(
+                        "Avertizare securitate - Dulce de Poveste",
+                        `Salut ${utiliz.username}, s-au înregistrat ${incercari} încercări eșuate de autentificare. Contul a fost blocat pentru ${durataBlocareMin} minute.`,
+                        `<p>Salut <b>${utiliz.username}</b>,</p><p>S-au înregistrat <b>${incercari}</b> încercări eșuate de autentificare. Logarea a fost blocată pentru ${durataBlocareMin} minute.</p>`
+                    );
+                } catch (_mailErr) {}
+                req.session.eroareLogin = `Ai greșit parola de ${maxIncercari} ori. Contul a fost blocat pentru ${durataBlocareMin} minute și ți-am trimis un e-mail de avertizare.`;
+            } else {
+                await client.query(
+                    "UPDATE utilizatori SET incercari_gresite = $1, prima_incercare_gresita = $2 WHERE id = $3",
+                    [incercari, primaInc, utiliz.id]
+                );
+                req.session.eroareLogin = "Username sau parolă incorectă.";
+            }
             return res.redirect(referer);
         }
 
@@ -705,6 +898,16 @@ app.post("/login", async function (req, res) {
             req.session.eroareLogin = "Contul nu a fost confirmat încă. Te rugăm să accesezi linkul de confirmare primit pe e-mail.";
             return res.redirect(referer);
         }
+
+        req.session.ultimaLogareAnterioara = utiliz.ultima_logare ? new Date(utiliz.ultima_logare).toISOString() : null;
+        req.session.incarcaTemaServer = true;
+        await client.query(
+            "UPDATE utilizatori SET ultima_logare = NOW(), incercari_gresite = 0, prima_incercare_gresita = NULL, blocat_pana = NULL, ip_salvat = $2 WHERE id = $1",
+            [utiliz.id, utiliz.ramai_logat ? req.ip : null]
+        );
+        req.session.cookie.maxAge = utiliz.ramai_logat
+            ? 7 * 24 * 60 * 60 * 1000
+            : (optiuni.durata_sesiune_minute || 1) * 60 * 1000;
 
         req.session.utilizator = {
             id: utiliz.id,
@@ -718,7 +921,9 @@ app.post("/login", async function (req, res) {
             rol: utiliz.rol.cod,
             problema_vedere: utiliz.problema_vedere,
             fotografie: utiliz.fotografie,
-            confirmat_mail: utiliz.confirmat_mail
+            confirmat_mail: utiliz.confirmat_mail,
+            tema: utiliz.tema || "light",
+            ramai_logat: utiliz.ramai_logat
         };
         res.redirect(referer);
     } catch (err) {
@@ -728,10 +933,116 @@ app.post("/login", async function (req, res) {
     }
 });
 
-app.get("/logout", function (req, res) {
+app.post("/api/tema", async function (req, res) {
+    if (!req.session.utilizator) {
+        return res.status(401).json({ ok: false, mesaj: "Neautentificat" });
+    }
+    const tema = req.body.tema === "dark" ? "dark" : "light";
+    try {
+        await client.query("UPDATE utilizatori SET tema = $1 WHERE id = $2", [tema, req.session.utilizator.id]);
+        req.session.utilizator.tema = tema;
+        res.json({ ok: true, tema });
+    } catch (err) {
+        res.status(500).json({ ok: false, mesaj: err.message });
+    }
+});
+
+app.get("/logout", async function (req, res) {
+    if (req.session.utilizator && req.session.utilizator.id) {
+        try {
+            await client.query("UPDATE utilizatori SET ip_salvat = NULL WHERE id = $1", [req.session.utilizator.id]);
+        } catch (_err) {}
+    }
     req.session.destroy(function () {
         res.redirect("/");
     });
+});
+
+app.get("/resetare-parola", function (req, res) {
+    res.render("pagini/resetare-parola", { mod: "cerere" });
+});
+
+app.post("/resetare-parola", async function (req, res) {
+    const username = (req.body.username || "").trim();
+    if (!username) {
+        return res.render("pagini/resetare-parola", { mod: "cerere", eroare: "Introdu username-ul." });
+    }
+    try {
+        const utiliz = await Utilizator.getUtilizDupaUsernameAsync(username);
+        if (!utiliz) {
+            return res.render("pagini/resetare-parola", { mod: "cerere", eroare: "Nu există niciun cont cu acest username." });
+        }
+        const token = parole.genereazaToken(48);
+        await client.query(
+            "UPDATE utilizatori SET reset_token = $1, reset_expira = NOW() + INTERVAL '1 hour' WHERE id = $2",
+            [token, utiliz.id]
+        );
+        const linkReset = `http://${req.headers.host}/resetare-parola/${token}/${encodeURIComponent(utiliz.username)}`;
+        console.log("Link resetare parolă (pentru testare):", linkReset);
+        try {
+            await utiliz.trimiteMail(
+                "Resetare parolă - Dulce de Poveste",
+                `Accesează acest link pentru a-ți reseta parola (valabil 1 oră): ${linkReset}`,
+                `<p>Salut <b>${utiliz.username}</b>,</p><p><a href="${linkReset}">Click aici pentru a-ți reseta parola</a> (link valabil 1 oră).</p>`
+            );
+        } catch (mailErr) {
+            console.warn("Nu s-a putut trimite mailul de resetare:", mailErr.message);
+        }
+        res.render("pagini/resetare-parola", {
+            mod: "cerere",
+            mesajSucces: "Un link de resetare a parolei a fost trimis pe e-mail (și afișat în consola serverului)."
+        });
+    } catch (err) {
+        res.render("pagini/resetare-parola", { mod: "cerere", eroare: err.message });
+    }
+});
+
+app.get("/resetare-parola/:token/:username", async function (req, res) {
+    const { token, username } = req.params;
+    try {
+        const rez = await client.query(
+            "SELECT id FROM utilizatori WHERE username = $1 AND reset_token = $2 AND reset_expira > NOW()",
+            [username, token]
+        );
+        if (rez.rows.length === 0) {
+            return res.render("pagini/resetare-parola", { mod: "cerere", eroare: "Linkul de resetare este invalid sau a expirat." });
+        }
+        res.render("pagini/resetare-parola", { mod: "noua", token, username });
+    } catch (err) {
+        res.render("pagini/resetare-parola", { mod: "cerere", eroare: err.message });
+    }
+});
+
+app.post("/resetare-parola/:token/:username", async function (req, res) {
+    const { token, username } = req.params;
+    const parola = req.body.parola || "";
+    const rparola = req.body.rparola || "";
+    if (!parola || parola !== rparola || !regexParola.test(parola)) {
+        return res.render("pagini/resetare-parola", {
+            mod: "noua",
+            token,
+            username,
+            eroare: "Parolele trebuie să coincidă și să respecte formatul cerut (literă mare, mică, 2 cifre și punct)."
+        });
+    }
+    try {
+        const rez = await client.query(
+            "SELECT id FROM utilizatori WHERE username = $1 AND reset_token = $2 AND reset_expira > NOW()",
+            [username, token]
+        );
+        if (rez.rows.length === 0) {
+            return res.render("pagini/resetare-parola", { mod: "cerere", eroare: "Linkul de resetare este invalid sau a expirat." });
+        }
+        const utiliz = await Utilizator.getUtilizDupaUsernameAsync(username);
+        await utiliz.modifica({ parola });
+        await client.query("UPDATE utilizatori SET reset_token = NULL, reset_expira = NULL WHERE id = $1", [utiliz.id]);
+        res.render("pagini/resetare-parola", {
+            mod: "noua",
+            mesajSucces: "Parola a fost resetată cu succes! Acum te poți autentifica."
+        });
+    } catch (err) {
+        res.render("pagini/resetare-parola", { mod: "noua", token, username, eroare: err.message });
+    }
 });
 
 app.get("/profil", async function (req, res) {
@@ -799,13 +1110,14 @@ app.post("/profil", function (req, res) {
             const dataNasterii = val("data_nasterii").trim();
             const culoareChat = val("culoare_chat").trim() || "black";
             const problemaVedere = Boolean(val("problema_vedere"));
+            const ramaiLogat = Boolean(val("ramai_logat"));
             const parolaCurenta = val("parola");
             const parolaNoua = val("parola_noua");
             const rparolaNoua = val("rparola_noua");
 
             const erori = valideazaDateUtilizator({ nume, prenume, email, dataNasterii });
 
-            if (!parolaCurenta || Utilizator.criptareParola(parolaCurenta) !== utiliz.parola) {
+            if (!parolaCurenta || Utilizator.criptareParola(parolaCurenta, utiliz.salt || Utilizator.parolaCriptare) !== utiliz.parola) {
                 erori.unshift("Parola curentă este incorectă sau lipsește. Pentru orice modificare trebuie să introduci parola corectă.");
             }
             if (!nume || !prenume || !email) {
@@ -832,7 +1144,8 @@ app.post("/profil", function (req, res) {
                 email,
                 data_nasterii: dataNasterii || null,
                 culoare_chat: culoareChat,
-                problema_vedere: problemaVedere
+                problema_vedere: problemaVedere,
+                ramai_logat: ramaiLogat
             };
 
             if (parolaNoua) {
@@ -861,6 +1174,10 @@ app.post("/profil", function (req, res) {
             }
 
             await utiliz.modifica(dateNoi);
+            await client.query("UPDATE utilizatori SET ip_salvat = $1 WHERE id = $2", [ramaiLogat ? req.ip : null, utiliz.id]);
+            req.session.cookie.maxAge = ramaiLogat
+                ? 7 * 24 * 60 * 60 * 1000
+                : (citesteOptiuni().durata_sesiune_minute || 1) * 60 * 1000;
 
             req.session.utilizator = {
                 ...req.session.utilizator,
@@ -870,6 +1187,7 @@ app.post("/profil", function (req, res) {
                 data_nasterii: utiliz.data_nasterii,
                 culoare_chat: utiliz.culoare_chat,
                 problema_vedere: utiliz.problema_vedere,
+                ramai_logat: utiliz.ramai_logat,
                 fotografie: utiliz.fotografie
             };
             res.locals.utilizator = new Utilizator(req.session.utilizator);
@@ -1121,7 +1439,7 @@ app.post("/stergere-cont", async function (req, res) {
             return;
         }
 
-        if (!parola || Utilizator.criptareParola(parola) !== utiliz.parola) {
+        if (!parola || Utilizator.criptareParola(parola, utiliz.salt || Utilizator.parolaCriptare) !== utiliz.parola) {
             res.render("pagini/stergere-cont", {
                 eroare: "Parola introdusă este incorectă. Contul nu a fost șters."
             });
@@ -1205,6 +1523,36 @@ async function curataAccesariVechi() {
     }
 }
 setInterval(curataAccesariVechi, 60 * 60 * 1000);
+
+async function verificaConturiNeconfirmate() {
+    const t1Min = 10;
+    const t2Min = 10;
+    try {
+        const deNotificat = await client.query(
+            "SELECT * FROM utilizatori WHERE confirmat_mail = FALSE AND notificat_stergere = FALSE AND data_inregistrare < NOW() - ($1 || ' minutes')::INTERVAL",
+            [t1Min]
+        );
+        for (const row of deNotificat.rows) {
+            const u = new Utilizator(row);
+            try {
+                await u.trimiteMail(
+                    "Confirmă contul tău - Dulce de Poveste",
+                    `Salut ${u.username}, nu ți-ai confirmat încă adresa de e-mail. Contul va fi șters automat peste ${t2Min} minute dacă nu confirmi.`,
+                    `<p>Salut <b>${u.username}</b>,</p><p>Nu ți-ai confirmat încă adresa de e-mail. Contul va fi șters automat peste ${t2Min} minute dacă nu confirmi.</p>`
+                );
+            } catch (_mailErr) {}
+            await client.query("UPDATE utilizatori SET notificat_stergere = TRUE WHERE id = $1", [u.id]);
+        }
+
+        await client.query(
+            "DELETE FROM utilizatori WHERE confirmat_mail = FALSE AND data_inregistrare < NOW() - ($1 || ' minutes')::INTERVAL",
+            [t1Min + t2Min]
+        );
+    } catch (err) {
+        console.error("Eroare la verificarea conturilor neconfirmate:", err.message);
+    }
+}
+setInterval(verificaConturiNeconfirmate, 60 * 1000);
 
 app.listen(PORT, function () {
     console.log(`Serverul Dulce de Poveste ascultă pe http://localhost:${PORT}`);
